@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import appContext from "../../components/app_context.js";
 import Component from "../../components/component.js";
 import options from "../../services/options.js";
+import toast from "../../services/toast.js";
 import { buildNote } from "../../test/easy-froca.js";
 import { ParentComponent } from "../react/react_utils.js";
 import CompactLaunchBar from "./CompactLaunchBar.js";
@@ -74,17 +75,27 @@ describe("compact launch bar", () => {
         expect(trigger).toHaveBeenCalledWith("showOptions", { section: "_optionsTranscription" });
     });
 
-    it("shows the record button once transcription is on, and none outside the desktop app", async () => {
+    it("shows the record button once transcription is on", async () => {
         options.set("transcriptionEnabled", "true");
         await mount(<CompactLaunchBar />);
         expect(container.querySelector(".record-meeting-button")).not.toBeNull();
-        expect(container.querySelector(".transcribe-setup")).toBeNull();
-        act(() => render(null, container));
+    });
 
+    it("keeps all four buttons in a browser without sync", async () => {
         h.isElectron = false;
+        options.set("syncServerHost", "");
         await mount(<CompactLaunchBar />);
-        expect(container.querySelector(".global-menu")).not.toBeNull();
-        expect(container.querySelector(".record-meeting-button, .transcribe-setup")).toBeNull();
+        const bar = container.querySelector("#launcher-pane");
+        expect(bar?.querySelector(".global-menu")).not.toBeNull();
+        expect(bar?.querySelectorAll(":scope > .launcher-button")).toHaveLength(3);
+
+        const trigger = vi.spyOn(appContext, "triggerCommand").mockReturnValue(undefined);
+        const show = vi.spyOn(toast, "showMessage").mockReturnValue(undefined);
+        container.querySelector<HTMLElement>(".sync-setup")?.click();
+        expect(trigger).toHaveBeenCalledExactlyOnceWith("showOptions", { section: "_optionsSync" });
+        container.querySelector<HTMLElement>(".transcribe-setup")?.click();
+        expect(show).toHaveBeenCalledOnce();
+        expect(container.querySelector(".record-meeting-button")).toBeNull();
     });
 
     it("opens the menu of the launch bar, not of a button, which stays", async () => {

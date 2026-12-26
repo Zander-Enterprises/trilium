@@ -5,10 +5,10 @@ import { useCallback } from "preact/hooks";
 import appContext from "../../components/app_context";
 import type FNote from "../../entities/fnote";
 import { t } from "../../services/i18n";
+import toast from "../../services/toast";
 import { isElectron } from "../../services/utils";
 import GlobalMenu from "../buttons/global_menu";
 import { useChildNotes, useNote, useNoteLabel } from "../react/hooks/note";
-import { useTriliumOptionBool } from "../react/hooks/options";
 import { useGlobalShortcut } from "../react/hooks/shortcuts";
 import {
     LaunchBarActionButton, LaunchBarContext, showLauncherContextMenu
@@ -43,8 +43,8 @@ export default function CompactLaunchBar() {
             >
                 <GlobalMenu isHorizontalLayout={false} listsLaunchers />
                 <div className="compact-launch-bar-spacer" />
-                {syncStatus && <SyncStatus launcherNote={syncStatus} />}
-                {recordMeeting && isElectron() && <TranscribeButton launcherNote={recordMeeting} />}
+                {syncStatus && <SyncStatus launcherNote={syncStatus} whenOff={<SyncSetupButton />} />}
+                {recordMeeting && <TranscribeButton launcherNote={recordMeeting} />}
                 {newNote && <CommandButton launcherNote={newNote} />}
                 <LauncherShortcuts />
             </div>
@@ -54,20 +54,35 @@ export default function CompactLaunchBar() {
 
 const BAR_CONTEXT = { isHorizontalLayout: true };
 
-/** Records a meeting, or opens the settings of the transcription while it is off. */
-function TranscribeButton({ launcherNote }: { launcherNote: FNote }) {
-    const [ isEnabled ] = useTriliumOptionBool("transcriptionEnabled");
+/** Opens the sync settings, in place of the sync status while no server is set up. */
+function SyncSetupButton() {
+    return (
+        <LaunchBarActionButton
+            className="sync-setup"
+            icon="bx bx-wifi-off"
+            text={t("compact_launch_bar.set_up_sync")}
+            onClick={() => void appContext.triggerCommand("showOptions", { section: "_optionsSync" })}
+        />
+    );
+}
 
+/**
+ * Records a meeting. While that button has nothing to show, because the transcription is off or the
+ * computer cannot do it, one that opens its settings takes its place in the stylesheet.
+ */
+function TranscribeButton({ launcherNote }: { launcherNote: FNote }) {
     return <>
-        <LazyRecordMeetingButton launcherNote={launcherNote} />
-        {!isEnabled && (
-            <LaunchBarActionButton
-                className="transcribe-setup"
-                icon="bx bx-microphone"
-                text={t("compact_launch_bar.set_up_transcription")}
-                onClick={() => void appContext.triggerCommand("showOptions", { section: "_optionsTranscription" })}
-            />
-        )}
+        {isElectron() && <LazyRecordMeetingButton launcherNote={launcherNote} />}
+        <LaunchBarActionButton
+            className="transcribe-setup"
+            icon="bx bx-microphone"
+            text={isElectron()
+                ? t("compact_launch_bar.set_up_transcription")
+                : t("compact_launch_bar.transcription_desktop_only")}
+            onClick={() => (isElectron()
+                ? void appContext.triggerCommand("showOptions", { section: "_optionsTranscription" })
+                : toast.showMessage(t("compact_launch_bar.transcription_desktop_only")))}
+        />
     </>;
 }
 

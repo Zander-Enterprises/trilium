@@ -4458,7 +4458,9 @@
     "archived_notes_other": "{{count}} notes are now in the Archive."
   },
   "compact_launch_bar": {
+    "set_up_sync": "Set up sync",
     "set_up_transcription": "Set up meeting transcription",
+    "transcription_desktop_only": "Transcribing a meeting works in the desktop application",
     "enter_protected_session": "Enter protected session",
     "leave_protected_session": "Leave protected session"
   },

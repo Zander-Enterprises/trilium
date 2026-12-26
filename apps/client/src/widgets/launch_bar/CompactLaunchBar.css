@@ -32,6 +32,10 @@
         border-radius: 6px;
     }
 
+    .record-meeting-launcher ~ .transcribe-setup {
+        display: none;
+    }
+
     .record-meeting-launcher .ext-badge {
         padding-inline: 2px;
         font-size: 8px;
