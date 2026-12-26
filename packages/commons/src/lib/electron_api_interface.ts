@@ -269,6 +269,12 @@ export interface ElectronClipboardApi {
      * the clipboard has no HTML.
      */
     readHTML(): Promise<string>;
+
+    /**
+     * Writes a password to the clipboard, marked so that clipboard managers leave it out of their
+     * history, and clears it after `clearAfterMs` unless something else was copied since.
+     */
+    writeSecret(text: string, clearAfterMs: number): Promise<void>;
 }
 
 /**

@@ -198,7 +198,8 @@ const electronSurface = {
     clipboard: {
         write: vi.fn((_items: FakeClipboardItem[]) => Promise.resolve()),
         readText: vi.fn(() => Promise.resolve("")),
-        read: vi.fn((): Promise<FakeClipboardItem[]> => Promise.resolve([]))
+        read: vi.fn((): Promise<FakeClipboardItem[]> => Promise.resolve([])),
+        clear: vi.fn()
     },
     ClipboardItem: FakeClipboardItem,
     nativeTheme: { themeSource: "system" },
@@ -1048,6 +1049,26 @@ describe("window service", () => {
             state.nativeImageThrow = true;
             await fireOn("copy-image-to-clipboard", makeEvent(), new Uint8Array([1]));
             expect(state.log.error).toHaveBeenCalledWith(expect.stringContaining("failed"));
+        });
+
+        it("write-clipboard-secret clears the password later, but nothing that was copied since", async () => {
+            vi.useFakeTimers();
+            try {
+                for (const [ found, clears ] of [ [ "secret", 1 ], [ "other", 0 ] ] as const) {
+                    electronSurface.clipboard.clear.mockClear();
+                    electronSurface.clipboard.write.mockClear();
+                    electronSurface.clipboard.readText.mockResolvedValueOnce(found);
+                    await fireHandle("write-clipboard-secret", makeEvent(), "secret", 30_000);
+                    const [ items ] = electronSurface.clipboard.write.mock.calls[0];
+                    expect(await (items[0].items["text/plain"] as Blob).text()).toBe("secret");
+                    await vi.advanceTimersByTimeAsync(29_000);
+                    expect(electronSurface.clipboard.clear).not.toHaveBeenCalled();
+                    await vi.advanceTimersByTimeAsync(2_000);
+                    expect(electronSurface.clipboard.clear).toHaveBeenCalledTimes(clears);
+                }
+            } finally {
+                vi.useRealTimers();
+            }
         });
 
         it("read-clipboard-text and read-clipboard-html return the clipboard flavors", async () => {

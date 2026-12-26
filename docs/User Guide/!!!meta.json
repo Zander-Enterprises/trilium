@@ -4903,6 +4903,40 @@
                             "format": "markdown",
                             "dataFileName": "Active content.md",
                             "attachments": []
+                        },
+                        {
+                            "isClone": false,
+                            "noteId": "61KZKTk43FEw",
+                            "notePath": [
+                                "pOsGYCXsbNQG",
+                                "gh7bpGYxajRS",
+                                "61KZKTk43FEw"
+                            ],
+                            "title": "Passwords",
+                            "notePosition": 130,
+                            "prefix": null,
+                            "isExpanded": false,
+                            "type": "text",
+                            "mime": "text/html",
+                            "attributes": [
+                                {
+                                    "type": "label",
+                                    "name": "shareAlias",
+                                    "value": "passwords",
+                                    "isInheritable": false,
+                                    "position": 10
+                                },
+                                {
+                                    "type": "label",
+                                    "name": "iconClass",
+                                    "value": "bx bx-key",
+                                    "isInheritable": false,
+                                    "position": 20
+                                }
+                            ],
+                            "format": "markdown",
+                            "dataFileName": "Passwords.md",
+                            "attachments": []
                         }
                     ]
                 },

@@ -150,6 +150,13 @@ export default class RootCommandExecutor extends Component {
         await appContext.tabManager.openTabWithNoteWithHoisting("_archive", { activate: true });
     }
 
+    async showPasswordsCommand() {
+        const { tabManager } = appContext;
+        const opened = tabManager.getMainNoteContexts().find(({ noteId }) => noteId === "_passwords");
+        if (opened?.ntxId) await tabManager.activateNoteContext(opened.ntxId);
+        else await tabManager.openTabWithNoteWithHoisting("_passwords", { activate: true });
+    }
+
     async showHelpCommand() {
         await this.showAndHoistSubtree("_help");
     }

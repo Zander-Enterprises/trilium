@@ -649,6 +649,7 @@ export function setupWindowing() {
     });
 
     electron.ipcMain.handle("read-clipboard-text", readClipboardText);
+    electron.ipcMain.handle("write-clipboard-secret", (_event, text: string, clearAfterMs: number) => writeClipboardSecret(text, clearAfterMs));
     electron.ipcMain.handle("read-clipboard-html", async () => {
         for (const item of await electron.clipboard.read()) {
             if (item.types.includes("text/html")) {
@@ -833,6 +834,23 @@ async function readClipboardText() {
             .join("\n");
     }
     return "";
+}
+
+/** The format by which KeePassXC and others ask the clipboard managers of Linux to skip an entry. */
+const SECRET_HINT_FORMAT = "electron application/osclipboard;format=\"x-kde-passwordManagerHint\"";
+
+let secretTimer: NodeJS.Timeout | undefined;
+
+/** Writes a password to the clipboard, and clears it later unless something else was copied since. */
+async function writeClipboardSecret(text: string, clearAfterMs: number) {
+    await electron.clipboard.write([ new electron.ClipboardItem({
+        "text/plain": new Blob([ text ], { type: "text/plain" }),
+        ...(process.platform === "linux" ? { [SECRET_HINT_FORMAT]: new Blob([ "secret" ]) } : {})
+    }) ]);
+    clearTimeout(secretTimer);
+    secretTimer = setTimeout(async () => {
+        if (await electron.clipboard.readText() === text) electron.clipboard.clear();
+    }, clearAfterMs);
 }
 
 /** The local path of a `file:` URL, or `uri` itself for another URI or a remote host. */

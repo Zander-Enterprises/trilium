@@ -594,7 +594,7 @@ export function checkFullHeight(noteContext: NoteContext | undefined, type: Exte
     if (!noteContext) return false;
 
     // https://github.com/zadam/trilium/issues/2522
-    const isBackendNote = noteContext?.noteId === "_backendLog";
+    const isFullHeightTool = [ "_backendLog", "_passwords" ].includes(noteContext.noteId ?? "");
     const isFullHeightNoteType = type && TYPE_MAPPINGS[type].isFullHeight;
 
     // Allow vertical centering when there are no results.
@@ -606,7 +606,7 @@ export function checkFullHeight(noteContext: NoteContext | undefined, type: Exte
 
     return (!noteContext?.hasNoteList() && isFullHeightNoteType)
         || noteContext?.viewScope?.viewMode === "attachments"
-        || isBackendNote;
+        || isFullHeightTool;
 }
 
 /** The tool notes whose page lays itself out across the pane. */

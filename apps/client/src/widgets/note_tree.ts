@@ -158,6 +158,11 @@ const TPL = /*html*/`
         <span class="tree-archive-label">${t("space.new")}</span>
     </button>
 
+    <button type="button" class="tree-footer-button" data-trigger-command="showPasswords">
+        <span class="bx bx-key"></span>
+        <span class="tree-archive-label">${t("passwords.title")}</span>
+    </button>
+
     <button type="button" class="tree-footer-button tree-archive-button" data-trigger-command="showArchive">
         <span class="bx bx-archive"></span>
         <span class="tree-archive-label">${t("archive.title")}</span>

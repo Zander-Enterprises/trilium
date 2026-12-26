@@ -51,6 +51,8 @@ A <a class="reference-link" href="../../Note%20Types/Space.md">Space</a> is a se
 
 Archived notes are not in the tree. Press <span class="tn-icon bx bx-archive"></span> _Archive_ at the bottom of the tree to see them, or drag notes onto it to archive them. See <a class="reference-link" href="../Notes/Archived%20Notes.md">Archived Notes</a>.
 
+Press <span class="tn-icon bx bx-key"></span> _Passwords_ at the bottom of the tree to open the saved logins. See <a class="reference-link" href="../Passwords.md">Passwords</a>.
+
 ## Tree Settings
 
 Click the tree icon in the tree toolbar to open the tree settings popup. Each option takes effect as soon as it is changed:
