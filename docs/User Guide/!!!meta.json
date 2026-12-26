@@ -5527,12 +5527,12 @@
                                             "dataFileName": "Developer-specific formatting_image.jpg"
                                         },
                                         {
-                                            "attachmentId": "V9BY5v8WX15Q",
+                                            "attachmentId": "KaNqiEsfiDHe",
                                             "title": "image.png",
                                             "role": "image",
-                                            "mime": "image/jpg",
+                                            "mime": "image/png",
                                             "position": 10,
-                                            "dataFileName": "1_Developer-specific formatting_image.jpg"
+                                            "dataFileName": "Developer-specific formatting_image.png"
                                         }
                                     ],
                                     "dirFileName": "Developer-specific formatting",
@@ -5573,12 +5573,12 @@
                                             "dataFileName": "Code blocks.md",
                                             "attachments": [
                                                 {
-                                                    "attachmentId": "DyHSLO958cdd",
+                                                    "attachmentId": "84Weup3GmOBa",
                                                     "title": "image.png",
                                                     "role": "image",
-                                                    "mime": "image/jpg",
+                                                    "mime": "image/png",
                                                     "position": 10,
-                                                    "dataFileName": "Code blocks_image.jpg"
+                                                    "dataFileName": "Code blocks_image.png"
                                                 }
                                             ]
                                         }
@@ -8038,6 +8038,14 @@
                             "dataFileName": "Collections_collection_table.webp"
                         },
                         {
+                            "attachmentId": "JwRcfxZioQIm",
+                            "title": "collection_tasks.webp",
+                            "role": "image",
+                            "mime": "image/webp",
+                            "position": 10,
+                            "dataFileName": "Collections_collection_tasks.webp"
+                        },
+                        {
                             "attachmentId": "tgdna1b1s44A",
                             "title": "collection_calendar.webp",
                             "role": "image",
@@ -8608,6 +8616,49 @@
                                     "mime": "image/png",
                                     "position": 10,
                                     "dataFileName": "Dashboard_image.png"
+                                }
+                            ]
+                        },
+                        {
+                            "isClone": false,
+                            "noteId": "l5l4ga4e857F",
+                            "notePath": [
+                                "pOsGYCXsbNQG",
+                                "GTwFsgaA0lCt",
+                                "l5l4ga4e857F"
+                            ],
+                            "title": "Task List",
+                            "notePosition": 140,
+                            "prefix": null,
+                            "isExpanded": false,
+                            "type": "text",
+                            "mime": "text/html",
+                            "attributes": [
+                                {
+                                    "type": "label",
+                                    "name": "shareAlias",
+                                    "value": "task-list",
+                                    "isInheritable": false,
+                                    "position": 10
+                                },
+                                {
+                                    "type": "label",
+                                    "name": "iconClass",
+                                    "value": "bx bx-task",
+                                    "isInheritable": false,
+                                    "position": 20
+                                }
+                            ],
+                            "format": "markdown",
+                            "dataFileName": "Task List.md",
+                            "attachments": [
+                                {
+                                    "attachmentId": "T4Y8gIECGt8i",
+                                    "title": "demo.webp",
+                                    "role": "image",
+                                    "mime": "image/webp",
+                                    "position": 10,
+                                    "dataFileName": "Task List_demo.webp"
                                 }
                             ]
                         }

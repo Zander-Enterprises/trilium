@@ -60,6 +60,7 @@ vi.mock("./hooks/dom", async (importOriginal) => ({
 import appContext from "../../components/app_context";
 import { handleSystemBack } from "../../services/system_back";
 import Modal, { ScriptModal } from "./Modal";
+import { registerOpenPopup } from "./open_popups";
 
 let container: HTMLDivElement;
 const initialDevice = window.glob.device;
@@ -255,6 +256,24 @@ describe("Modal", () => {
         expect(dialog?.classList.contains("with-hue")).toBe(false);
         expect(dialog?.classList.contains("test-dialog")).toBe(true);
         expect(dialog?.classList.contains("show")).toBe(true);
+    });
+
+    it("limits the width of the dialog, not of its backdrop", async () => {
+        await act(async () => {
+            render(
+                <Modal size="md" show onHidden={() => {}} minWidth="400px" maxWidth={600}>
+                    body
+                </Modal>,
+                container
+            );
+        });
+        const styleOf = (selector: string) => {
+            const element = container.querySelector<HTMLElement>(selector);
+            const { minWidth, maxWidth } = element?.style ?? {};
+            return [ minWidth, maxWidth ];
+        };
+        expect(styleOf(".modal-dialog")).toEqual([ "400px", "600px" ]);
+        expect(styleOf(".modal")).toEqual([ "", "" ]);
     });
 
     it("renders without a class of the host's own", async () => {
@@ -512,6 +531,45 @@ describe("Modal focus", () => {
         expect(document.activeElement).toBe(before);
 
         before.remove();
+    });
+
+    it("leaves the focus in a popup opened from elsewhere, but not in one of its own", () => {
+        const before = document.createElement("button");
+        const popup = document.createElement("div");
+        popup.className = "tn-popup";
+        popup.tabIndex = -1;
+        document.body.append(before, popup);
+        before.focus();
+        act(() => render(
+            <Modal className="closing-modal" size="md" title="Closing" show onHidden={() => {}}>
+                <button className="toggle" />
+            </Modal>,
+            container
+        ));
+        const closing = container.querySelector<HTMLElement>(".closing-modal");
+        const ownToggle = container.querySelector<HTMLElement>(".toggle");
+        if (!closing || !ownToggle) {
+            throw new Error("The modal was not rendered");
+        }
+        const openPopupFrom = (anchor: Element) => registerOpenPopup(() => {}, {
+            contains: (target) => popup.contains(target),
+            getAnchor: () => anchor
+        });
+
+        const closeForeign = openPopupFrom(document.body);
+        popup.focus();
+        fire(closing, "hidden.bs.modal");
+        expect(document.activeElement).toBe(popup);
+        closeForeign();
+
+        const closeOwn = openPopupFrom(ownToggle);
+        popup.focus();
+        fire(closing, "hidden.bs.modal");
+        expect(document.activeElement).toBe(before);
+        closeOwn();
+
+        before.remove();
+        popup.remove();
     });
 });
 
