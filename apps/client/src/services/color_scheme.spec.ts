@@ -19,6 +19,13 @@ describe("resolveColorScheme", () => {
     });
 });
 
+describe("monochrome themes", () => {
+    it("have no variants to switch to, and keep their scheme for a switch to another family", () => {
+        expect(resolveColorScheme("mono-black")).toEqual({ family: null, scheme: "dark", isCustom: true });
+        expect(getNextColorSchemeTheme("mono-black")).toBeNull();
+    });
+});
+
 describe("getNextColorSchemeTheme", () => {
     it("cycles system → light → dark → system while keeping the family", () => {
         expect(getNextColorSchemeTheme("next")).toBe("next-light");

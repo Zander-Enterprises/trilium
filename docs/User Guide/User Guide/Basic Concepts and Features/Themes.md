@@ -5,6 +5,8 @@ Trilium comes with a couple pre-installed color themes, with the default being a
 
 <figure class="image"><img style="aspect-ratio:1616/720;" src="Themes_demo-dark.webp" width="1616" height="720"></figure>
 
+The _Monochrome_ group holds themes drawn in shades of a single color. _Black_ is a pure black theme with flat panes, thin lines and the Geist font. The colors of your notes, highlights and labels stay as they are. A monochrome theme has one color scheme, so the _Color scheme_ setting is unavailable while it is active.
+
 While a dark theme is active, Trilium asks the Dark Reader browser extension not to darken the page a second time. Dark Reader still darkens the light themes. After switching from a dark theme to a light one, reload the page (<kbd>Ctrl</kbd>+<kbd>R</kbd>) for Dark Reader to take effect again.
 
 ## E-ink screens

@@ -39,6 +39,7 @@ vi.mock("./GlobalMenuItems", async (importOriginal) => {
 
 // Import AFTER the mocks (vi.mock is hoisted, but the import must resolve the mocked deps).
 import type { UserTheme } from "@triliumnext/commons";
+import { MONOCHROME_THEMES } from "@triliumnext/commons/src/lib/monochrome_themes.js";
 
 import server from "../../services/server";
 import GlobalMenu from "./global_menu";
@@ -132,7 +133,7 @@ describe("GlobalMenu", () => {
     async function openThemes() {
         const opened = await openSubmenu("global_menu.theme");
         const items = () => [ ...opened.submenu?.querySelectorAll<HTMLElement>(":scope > li") ?? [] ];
-        await vi.waitFor(() => expect(items().length).toBe(6 + userThemes.length));
+        await vi.waitFor(() => expect(items().length).toBe(6 + MONOCHROME_THEMES.length + userThemes.length));
         const row = (text: string) => items().find((item) => item.textContent?.trim() === text);
         return {
             ...opened,
@@ -172,7 +173,7 @@ describe("GlobalMenu", () => {
         expect(next?.textContent?.trim()).toBe("global_menu.advanced");
     });
 
-    it("lists the color schemes, then Modern and the custom themes, with the active ones checked", async () => {
+    it("lists the color schemes, then Modern, the monochrome and the custom themes, with the active ones checked", async () => {
         ctrl.theme = "next-dark";
         const { entries, checked, row, click } = await openThemes();
 
@@ -180,7 +181,7 @@ describe("GlobalMenu", () => {
             "theme.color_scheme",
             "theme.color_scheme_system", "theme.color_scheme_light", "theme.color_scheme_dark",
             "global_menu.theme",
-            "theme.modern_themes", "Solarized"
+            "theme.modern_themes", "theme.mono-black", "Solarized"
         ]);
         expect(checked).toEqual([ "theme.color_scheme_dark", "theme.modern_themes" ]);
         expect(row("theme.color_scheme_dark")?.querySelector(".menu-trailing-icon.bx-check")).not.toBeNull();
@@ -201,6 +202,17 @@ describe("GlobalMenu", () => {
 
         await click("theme.modern_themes");
         expect(ctrl.setTheme).toHaveBeenCalledWith("next-dark");
+    });
+
+    it("switches to a monochrome theme, and from it to Modern in the same color scheme", async () => {
+        ctrl.theme = "mono-black";
+        const { checked, click } = await openThemes();
+        expect(checked).toEqual([ "theme.mono-black" ]);
+
+        await click("theme.modern_themes");
+        expect(ctrl.setTheme).toHaveBeenCalledWith("next-dark");
+        await click("theme.mono-black");
+        expect(ctrl.setTheme).toHaveBeenCalledWith("mono-black");
     });
 
     it("disables the color schemes while a custom theme is active", async () => {

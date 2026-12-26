@@ -1,4 +1,4 @@
-import { BootstrapDefinition, buildFontCss, type OptionMap } from "@triliumnext/commons";
+import { BootstrapDefinition, buildFontCss, getMonochromeTheme, type OptionMap } from "@triliumnext/commons";
 import { getSql } from "./sql";
 import protected_session from "./protected_session";
 import {
@@ -114,7 +114,7 @@ function getIconPackFontUrl(iconPack: ProcessedIconPack, assetPath: string) {
 /**
  * The fonts the first render draws text with, so the client can request them before its
  * scripts lay out any text. Boxicons draws the interface icons under every theme. The Next
- * themes draw `--main-font-family` in Inter unless `/api/fonts` overrides it, and
+ * themes draw `--main-font-family` in Inter, and the monochrome themes in Geist, unless `/api/fonts` overrides it, and
  * `--tree-font-family` and `--detail-font-family` follow that variable.
  */
 function getPreloadFonts(assetPath: string, theme: string, themeBase: string | undefined, options: OptionMap | null) {
@@ -129,7 +129,9 @@ function getPreloadFonts(assetPath: string, theme: string, themeBase: string | u
     const isNextBased = isNextTheme(theme) || isNextTheme(themeBase);
     const mainFontOverridden = options?.overrideThemeFonts === "true" && options.mainFontFamily !== "theme";
     if (isNextBased && !mainFontOverridden) {
-        fonts.push(`${assetPath}/fonts/Inter/Inter-VariableFont_opsz,wght.woff2`);
+        fonts.push(getMonochromeTheme(theme)
+            ? `${assetPath}/fonts/Geist/Geist-VariableFont_wght.woff2`
+            : `${assetPath}/fonts/Inter/Inter-VariableFont_opsz,wght.woff2`);
     }
 
     return fonts;
@@ -138,7 +140,7 @@ function getPreloadFonts(assetPath: string, theme: string, themeBase: string | u
 const NEXT_THEMES = [ "next", "next-light", "next-dark", "eink" ];
 
 function isNextTheme(theme: string | undefined) {
-    return !!theme && NEXT_THEMES.includes(theme);
+    return !!theme && (NEXT_THEMES.includes(theme) || !!getMonochromeTheme(theme));
 }
 
 /**
@@ -170,6 +172,8 @@ function getThemeCssUrl(theme: string, assetPath: string, themeNote: BNote | nul
         return `${assetPath}/stylesheets/theme-next-dark.css`;
     } else if (theme === "eink") {
         return `${assetPath}/stylesheets/theme-eink.css`;
+    } else if (getMonochromeTheme(theme)) {
+        return `${assetPath}/stylesheets/theme-${theme}.css`;
     } else if (!getPlatform().getEnv("TRILIUM_SAFE_MODE") && themeNote) {
         return `api/notes/download/${themeNote.noteId}`;
     }
@@ -178,7 +182,7 @@ function getThemeCssUrl(theme: string, assetPath: string, themeNote: BNote | nul
 }
 
 function getCustomThemeCssUrl(theme: string, themeNote: BNote | null) {
-    if (["auto", "light", "dark", "next", "next-light", "next-dark", "eink"].includes(theme)) {
+    if (["auto", "light", "dark", "next", "next-light", "next-dark", "eink"].includes(theme) || getMonochromeTheme(theme)) {
         return undefined;
     }
 

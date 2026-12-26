@@ -1,6 +1,7 @@
 import "./appearance.css";
 
 import type { OptionDefinitions } from "@triliumnext/commons";
+import { getMonochromeTheme, MONOCHROME_THEMES } from "@triliumnext/commons/src/lib/monochrome_themes.js";
 import { useMemo } from "preact/hooks";
 
 import zoomService from "../../../components/zoom";
@@ -101,12 +102,15 @@ function UserInterface() {
 
     const resolved = useMemo(() => resolveTheme(theme ?? null), [theme]);
     const isCustom = resolved.isCustom;
+    const monochromeTheme = getMonochromeTheme(theme);
 
     // Derive display info for the theme family dropdown
     const currentFamilyLabel = resolved.family?.title
+        ?? (monochromeTheme && t(`theme.${monochromeTheme.id}`))
         ?? customThemes.find(ct => ct.val === theme)?.title
         ?? theme ?? "";
     const currentFamilyIcon = resolved.family?.icon
+        ?? monochromeTheme?.icon
         ?? customThemes.find(ct => ct.val === theme)?.icon
         ?? "bx bx-palette";
 
@@ -140,6 +144,17 @@ function UserInterface() {
                             badges={family.key === "modern" ? [{ text: t("theme.recommended") }] : undefined}
                         >
                             {family.title}
+                        </FormListItem>
+                    ))}
+                    <FormListHeader text={t("theme.monochrome_themes")} />
+                    {MONOCHROME_THEMES.map(({ id, icon }) => (
+                        <FormListItem
+                            key={id}
+                            icon={icon}
+                            selected={theme === id}
+                            onClick={() => setTheme(id)}
+                        >
+                            {t(`theme.${id}`)}
                         </FormListItem>
                     ))}
                     {customThemes.length > 0 && (

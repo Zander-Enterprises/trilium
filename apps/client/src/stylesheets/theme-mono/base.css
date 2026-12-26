@@ -1,0 +1,230 @@
+/*
+ * The look shared by the monochrome themes, loaded after the Next theme that each one builds on.
+ * A theme file imports this one and sets the `--mono-*` palette. `:root:root` outranks the rules of
+ * `style.css`, which loads last.
+ */
+@font-face {
+    font-family: "Geist";
+    src: url(../../fonts/Geist/Geist-VariableFont_wght.woff2) format("woff2-variations");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: optional;
+}
+
+@font-face {
+    font-family: "Geist Mono";
+    src: url(../../fonts/Geist/GeistMono-VariableFont_wght.woff2) format("woff2-variations");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root:root {
+    --main-background-color: var(--mono-canvas);
+    --main-text-color: var(--mono-text);
+    --main-border-color: var(--mono-edge);
+    --subtle-border-color: var(--mono-hairline);
+    --dropdown-border-color: var(--mono-edge);
+    --muted-text-color: var(--mono-text-muted);
+    --accented-background-color: var(--mono-active);
+    --tool-dialog-background-color: var(--mono-raised);
+    --hover-item-text-color: var(--mono-text-strong);
+    --hover-item-background-color: rgba(var(--mono-ink), 0.06);
+    --active-item-background-color: var(--mono-active);
+    --button-group-active-button-background-color: var(--mono-active);
+    --low-profile-button-active-background-color: rgba(var(--mono-ink), 0.1);
+    --cmd-button-background-color: rgba(var(--mono-ink), 0.08);
+    --cmd-button-hover-background-color: rgba(var(--mono-ink), 0.14);
+    --opaque-icon-button-background: color-mix(in srgb, var(--mono-soft) 90%, transparent);
+    --opaque-icon-button-hover-background-color: color-mix(in srgb, var(--mono-active) 90%, transparent);
+    --input-background-color: var(--mono-surface);
+    --input-hover-background: var(--mono-raised);
+    --input-focus-background: var(--mono-raised);
+    --input-focus-outline-color: var(--mono-focus);
+    --select-focus-background: var(--mono-soft);
+    --radio-checkbox-background: rgba(var(--mono-ink), 0.12);
+    --radio-checkbox-hover-background: rgba(var(--mono-ink), 0.25);
+    --quick-search-background: var(--mono-surface);
+    --quick-search-hover-background: var(--mono-raised);
+    --quick-search-focus-background: var(--mono-raised);
+    --quick-search-focus-border: var(--mono-focus);
+    --menu-background-color: color-mix(in srgb, var(--mono-surface) 95%, transparent);
+    --menu-background-color-no-backdrop: var(--mono-surface);
+    --menu-item-delimiter-color: rgba(var(--mono-ink), 0.08);
+    --menu-section-background-color: rgba(var(--mono-ink), 0.02);
+    --glass-background: color-mix(in srgb, var(--mono-surface) 80%, transparent);
+    --glass-edge-color: rgba(var(--mono-ink), 0.08);
+    --modal-background-color: var(--mono-surface);
+    --modal-border-color: var(--mono-edge);
+    --modal-footer-background: rgba(var(--mono-ink), 0.02);
+    --modal-control-button-background: rgba(var(--mono-ink), 0.08);
+    --modal-control-button-hover-background: rgba(var(--mono-ink), 0.14);
+    --toast-background: color-mix(in srgb, var(--mono-raised) 95%, transparent);
+    --tooltip-background-color: color-mix(in srgb, var(--mono-raised) 94%, transparent);
+    --note-tooltip-background-color: color-mix(in srgb, var(--mono-raised) 90%, transparent);
+    --help-kbd-shortcut-background: var(--mono-soft);
+    --help-kbd-shortcut-border: var(--mono-edge);
+    --help-code-background: var(--mono-soft);
+    --left-pane-background-color: var(--mono-canvas);
+    --left-pane-text-color: var(--mono-text-muted);
+    --left-pane-icon-color: var(--mono-text-muted);
+    --left-pane-item-hover-background: rgba(var(--mono-ink), 0.06);
+    --left-pane-item-selected-background: rgba(var(--mono-ink), 0.1);
+    --left-pane-item-selected-color: var(--mono-text-strong);
+    --left-pane-item-selected-shadow: none;
+    --left-pane-collapsed-border-color: var(--mono-hairline);
+    --left-pane-peek-background: color-mix(in srgb, var(--mono-surface) 90%, transparent);
+    --launcher-pane-vert-background-color: var(--mono-canvas);
+    --launcher-pane-vert-text-color: var(--mono-text-faint);
+    --launcher-pane-vert-button-hover-background: rgba(var(--mono-ink), 0.08);
+    --launcher-pane-vert-button-hover-shadow: none;
+    --launcher-pane-horiz-background-color: var(--mono-canvas);
+    --launcher-pane-horiz-border-color: var(--mono-hairline);
+    --launcher-pane-horiz-text-color: var(--mono-text-muted);
+    --launcher-pane-horiz-button-hover-background: rgba(var(--mono-ink), 0.08);
+    --root-background: var(--mono-canvas);
+    --active-tab-background-color: var(--mono-soft);
+    --active-tab-icon-color: var(--mono-text-muted);
+    --active-tab-text-color: var(--mono-text-strong);
+    --active-tab-shadow: none;
+    --inactive-tab-hover-background-color: rgba(var(--mono-ink), 0.04);
+    --inactive-tab-text-color: var(--mono-text-faint);
+    --new-tab-button-shadow: none;
+    --gutter-hover-color: var(--mono-edge);
+    --right-pane-peek-background: color-mix(in srgb, var(--mono-raised) 90%, transparent);
+    --right-pane-item-hover-background: rgba(var(--mono-ink), 0.08);
+    --bottom-panel-background-color: var(--mono-canvas);
+    --bottom-panel-title-bar-background-color: var(--mono-canvas);
+    --status-bar-border-color: var(--mono-hairline);
+    --classic-toolbar-vert-layout-background-color: transparent;
+    --card-background-color: var(--mono-surface);
+    --card-background-hover-color: var(--mono-raised);
+    --card-border-color: var(--mono-edge);
+    --grouped-background-color: var(--mono-canvas);
+    --grouped-card-background-color: var(--mono-surface);
+    --promoted-attribute-card-background-color: var(--mono-surface);
+    --badge-background-color: rgba(var(--mono-ink), 0.08);
+    --note-icon-background-color: var(--mono-soft);
+    --note-icon-hover-background-color: var(--mono-active);
+    --floating-button-background-color: color-mix(in srgb, var(--mono-raised) 90%, transparent);
+    --alert-bar-background: var(--mono-soft);
+    --text-note-table-header-background: var(--mono-raised);
+    --inline-code-background-color: var(--mono-soft);
+    --inline-code-border-color: var(--mono-edge);
+    --note-list-view-content-background: var(--mono-surface);
+    --calendar-coll-today-background-color: rgba(var(--mono-ink), 0.03);
+    --timeline-connector-color: var(--mono-edge);
+    --scrollbar-thumb-color: rgba(var(--mono-ink), 0.18);
+    --scrollbar-thumb-hover-color: rgba(var(--mono-ink), 0.35);
+    --main-font-family: "Geist", "Inter", system-ui, sans-serif;
+    --tree-font-family: "Geist", "Inter", system-ui, sans-serif;
+    --detail-font-family: "Geist", "Inter", system-ui, sans-serif;
+    --monospace-font-family: "Geist Mono", ui-monospace, monospace;
+    --center-pane-border-radius: 0px;
+    --input-placeholder-color: var(--mono-text-faint);
+    --quick-search-color: var(--mono-text);
+    --right-pane-heading-color: var(--mono-text-muted);
+    --promoted-attribute-card-shadow: none;
+    --cmd-button-shadow-color: transparent;
+    --tooltip-box-shadow: 0 0 0 1px var(--mono-edge);
+    --dropdown-border-radius: 12px;
+}
+
+:root:root body.desktop #launcher-pane.vertical {
+    border-inline-end: 1px solid var(--mono-hairline);
+}
+:root:root body.desktop #left-pane {
+    border-inline-end: 1px solid var(--mono-hairline);
+}
+
+:root:root div.tab-row-widget div.note-tab div.note-tab-wrapper,
+:root:root #launcher-pane .launcher-button {
+    border-radius: 6px;
+}
+
+:root:root .note-title-widget input.note-title,
+:root:root input.note-title {
+    color: var(--mono-text);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+:root:root .ck-content :is(h1, h2, h3, h4, h5, h6):where(:not(.excalidraw *)) {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+:root:root button.btn:is(.btn-primary, .btn-success):not(:disabled) {
+    background: var(--mono-text) !important;
+    color: var(--mono-surface) !important;
+    font-weight: 500;
+}
+:root:root button.btn:is(.btn-primary, .btn-success):not(:disabled):hover {
+    background: var(--mono-text-hover) !important;
+}
+:root:root button.btn.btn-secondary,
+:root:root button.btn.btn-sm:not(.select-button, .btn-primary, .btn-success) {
+    background: var(--mono-surface);
+    box-shadow: inset 0 0 0 1px var(--mono-edge);
+    font-weight: 500;
+}
+:root:root button.btn.btn-secondary:hover,
+:root:root button.btn.btn-sm:not(.select-button, .btn-primary, .btn-success):hover {
+    background: var(--mono-soft);
+}
+
+:root:root .ck-content pre:where(:not(.excalidraw *)) {
+    border: 1px solid var(--mono-edge);
+    border-radius: 8px;
+    background: var(--mono-surface);
+    box-shadow: none;
+}
+:root:root .ck-content pre:where(:not(.excalidraw *)) code {
+    background: transparent;
+}
+:root:root .ck.ck-editor__editable pre[data-language]::after {
+    --ck-color-code-block-label-background: transparent;
+    color: var(--mono-text-muted);
+    font-weight: 400;
+}
+
+:root:root .ck-content :is(h1, h2, h3, h4, h5, h6):where(:not(.excalidraw *)) {
+    border-bottom-color: transparent;
+}
+
+:root:root .ck-content blockquote {
+    border: 0 !important;
+    border-inline-start: 2px solid var(--mono-edge-strong) !important;
+    border-radius: 0;
+    padding: 0.25em 1.25em;
+    background: none;
+    color: var(--mono-text-muted);
+}
+:root:root .ck-content blockquote::before,
+:root:root .ck-content blockquote::after {
+    content: none;
+}
+
+:root:root .quick-search .quick-search-box:not(:focus-within) {
+    border-color: var(--mono-edge);
+}
+:root:root .quick-search .quick-search-box {
+    border-width: 1px;
+}
+:root:root .note-icon-widget button.note-icon::after {
+    border-radius: 10px !important;
+}
+:root:root .note-icon-widget button.note-icon {
+    border: 1px solid var(--mono-edge);
+    border-radius: 10px;
+}
+:root:root #left-pane .fancytree-title {
+    font-size: 0.92em;
+}
+
+:root:root #rest-pane > .classic-toolbar-widget {
+    border-bottom: 1px solid var(--mono-hairline);
+    margin-bottom: 0;
+}
+:root:root body.desktop #right-pane {
+    border-inline-start: 1px solid var(--mono-hairline);
+}

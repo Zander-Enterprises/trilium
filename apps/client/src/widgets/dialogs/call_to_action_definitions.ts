@@ -1,3 +1,5 @@
+import { getMonochromeTheme } from "@triliumnext/commons/src/lib/monochrome_themes.js";
+
 import appContext from "../../components/app_context";
 import { t } from "../../services/i18n";
 import options from "../../services/options";
@@ -77,7 +79,8 @@ const CALL_TO_ACTIONS: CallToAction[] = [
         id: "next_theme",
         title: t("call_to_action.next_theme_title"),
         message: t("call_to_action.next_theme_message"),
-        enabled: () => ![ "next", "next-light", "next-dark" ].includes(options.get("theme")),
+        enabled: () => ![ "next", "next-light", "next-dark" ].includes(options.get("theme"))
+            && !getMonochromeTheme(options.get("theme")),
         buttons: [
             {
                 text: t("call_to_action.next_theme_button"),

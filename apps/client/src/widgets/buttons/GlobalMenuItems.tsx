@@ -1,4 +1,5 @@
 import { KeyboardActionNames } from "@triliumnext/commons";
+import { MONOCHROME_THEMES } from "@triliumnext/commons/src/lib/monochrome_themes.js";
 import { ComponentChildren } from "preact";
 import { useContext, useRef, useState } from "preact/hooks";
 
@@ -121,6 +122,17 @@ function ThemeMenu() {
             >
                 {t("theme.modern_themes")}
             </FormListItem>
+            {MONOCHROME_THEMES.map(({ id, icon }) => (
+                <FormListItem
+                    key={id}
+                    icon={icon}
+                    checkable
+                    checked={theme === id}
+                    onClick={() => void setTheme(id)}
+                >
+                    {t(`theme.${id}`)}
+                </FormListItem>
+            ))}
             {userThemes.map((userTheme) => (
                 <FormListItem
                     key={userTheme.val}
