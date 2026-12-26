@@ -37,20 +37,33 @@ You can also move notes using the familiar cut and paste functions available in 
 
 See <a class="reference-link" href="Note%20Tree/Note%20tree%20contextual%20menu.md">Note tree contextual menu</a> for more information.
 
+## Icons
+
+The icon of a note tells its type: a text note, a canvas, a Markdown note, a spreadsheet and a PDF each have their own. Only a <a class="reference-link" href="../../Note%20Types/Folder.md">Folder</a> has the folder icon. A custom icon, as described in <a class="reference-link" href="../Notes/Note%20Icons%20%26%20Colors.md">Note Icons &amp; Colors</a>, takes precedence.
+
+While the pointer is over a note that has other notes below it, an arrow takes the place of its icon. Press it to expand or collapse the note.
+
+## Spaces
+
+A <a class="reference-link" href="../../Note%20Types/Space.md">Space</a> is a section of the tree with a heading of its own, for example _Work_ and _Home_. Press <span class="tn-icon bx bx-plus"></span> _New space_ at the bottom of the tree to create one, then drag folders and notes onto its heading. Notes that are in no space are above the spaces.
+
+## Archive
+
+Archived notes are not in the tree. Press <span class="tn-icon bx bx-archive"></span> _Archive_ at the bottom of the tree to see them, or drag notes onto it to archive them. See <a class="reference-link" href="../Notes/Archived%20Notes.md">Archived Notes</a>.
+
 ## Tree Settings
 
 Click the tree icon in the tree toolbar to open the tree settings popup. Each option takes effect as soon as it is changed:
 
 *   _Display density_: _Relaxed_ (default) or _Dense_. Dense rows are shorter, so more notes fit on the screen. This setting is not synchronized, so each device keeps its own.
-*   _Hide archived notes_: When enabled, archived notes are not shown in the tree.
 *   _Automatically collapse notes_: When enabled, notes are collapsed after a period of inactivity to keep the tree tidy.
 *   _Follow active note_: When enabled (default), the tree automatically scrolls and expands parent nodes to keep the currently active note visible. A parent of the active note that you collapse stays collapsed until you navigate to another note or the active note is moved. When disabled, the tree is fully detached from navigation — only the background highlight of the active note is updated, but the tree viewport and its expanded/collapsed state are never changed by navigation. Use the crosshair button to manually jump the tree to the active note at any time.
 
 ## Hiding and peeking the tree
 
-To hide or show the note tree, press the <span class="tn-icon bx bx-sidebar"></span> button to the left of the first tab in the horizontal layout, or the <span class="tn-icon bx bx-chevrons-left"></span> button at the bottom of the <a class="reference-link" href="Launch%20Bar.md">Launch Bar</a> in the vertical layout. The _Toggle Left Pane_ [keyboard shortcut](../Keyboard%20Shortcuts.md), which is not assigned by default, does the same. See <a class="reference-link" href="Vertical%20and%20horizontal%20layout.md">Vertical and horizontal layout</a>.
+To hide or show the note tree, press the <span class="tn-icon bx bx-sidebar"></span> button to the left of the first tab in the horizontal and compact layouts, or the <span class="tn-icon bx bx-chevrons-left"></span> button at the bottom of the <a class="reference-link" href="Launch%20Bar.md">Launch Bar</a> in the vertical layout. The _Toggle Left Pane_ [keyboard shortcut](../Keyboard%20Shortcuts.md), which is not assigned by default, does the same. See <a class="reference-link" href="Vertical%20and%20horizontal%20layout.md">Vertical and horizontal layout</a>.
 
-A small strip with an arrow icon runs along the left edge of the app in the horizontal layout. In the vertical layout, it runs along the right side of the <a class="reference-link" href="Launch%20Bar.md">Launch Bar</a>, and only shows while the tree is hidden.
+A small strip with an arrow icon runs along the left edge of the app in the horizontal layout. In the vertical layout, it runs along the right side of the <a class="reference-link" href="Launch%20Bar.md">Launch Bar</a>, and only shows while the tree is hidden. In the compact layout, it runs along the left edge of the app, and also only shows while the tree is hidden.
 
 *   When the tree is hidden, pressing the strip will _peek_ the tree.
     *   In this mode the tree is shown temporarily above the content, without shifting the content of your notes.

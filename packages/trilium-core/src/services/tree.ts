@@ -1,6 +1,7 @@
 "use strict";
 
 import { parseSortCriteria, type SortCriterion } from "@triliumnext/commons";
+import { t } from "i18next";
 
 import { getLog } from "./log.js";
 import { compareSortValues } from "./utils/sort_values.js";
@@ -34,6 +35,11 @@ function validateParentChild(parentNoteId: string, childNoteId: string, branchId
 
     if (becca.getNote(parentNoteId)?.isVirtual) {
         return { branch: null, success: false, message: `Note '${parentNoteId}' is a virtual note and cannot receive children.` };
+    }
+
+    // `_lbBookmarks` only refers to its children, so a space can be bookmarked.
+    if (becca.getNote(childNoteId)?.type === "space" && ![ "root", "_lbBookmarks" ].includes(parentNoteId)) {
+        return { branch: null, success: false, message: t("space.top-level-only") };
     }
 
     const existingBranch = becca.getBranchFromChildAndParent(childNoteId, parentNoteId);

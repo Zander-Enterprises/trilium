@@ -1515,7 +1515,7 @@ export type BootstrapDefinition = {
     device: "mobile" | "desktop" | "print" | false;
     csrfToken?: string;
     headingStyle: "plain" | "underline" | "markdown";
-    layoutOrientation: "vertical" | "horizontal";
+    layoutOrientation: LayoutOrientation;
     platform?: "aix" | "android" | "darwin" | "freebsd" | "haiku" | "linux" | "openbsd" | "sunos" | "win32" | "cygwin" | "netbsd" | "web";
     /** The server's CPU architecture, as Node names it (`x64`, `arm64`, …). Absent in standalone. */
     arch?: string;
@@ -1655,3 +1655,9 @@ export interface ScriptFailure {
     /** The note that failed, which is a child module note where one of those did. */
     noteId?: string;
 }
+
+/**
+ * Where the launchers are: a bar beside the note tree, a bar across the window, or, in `compact`, a
+ * few buttons above the note tree with the other ones in the logo menu.
+ */
+export type LayoutOrientation = "vertical" | "horizontal" | "compact";

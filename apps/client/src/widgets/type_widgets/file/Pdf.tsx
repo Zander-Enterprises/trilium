@@ -12,6 +12,7 @@ import { getTocUrl } from "../../../services/link";
 import {
     type LandingTarget, takeLinkTarget, toLandingTarget
 } from "../../../services/link_targets";
+import { t } from "../../../services/i18n";
 import open from "../../../services/open";
 import options from "../../../services/options";
 import { useViewModeConfig } from "../../collections/NoteList";
@@ -319,6 +320,7 @@ export default function PdfPreview({ note, blob, componentId, noteContext, isVis
         try {
             await spacedUpdate.updateNowIfNecessary();
         } catch {
+            postToViewer({ type: "trilium-text-editor-save-failed" });
             return;
         }
         if (loadRef.current === current && !current.isPageEditorOpen && current.hasSavedPageEdits) {
@@ -563,6 +565,7 @@ export default function PdfPreview({ note, blob, componentId, noteContext, isVis
                     win.TRILIUM_VIEW_HISTORY_STORE = historyConfig.config;
                     win.TRILIUM_SIGNATURES = options.getJson("pdfSignatures") ?? {};
                 }
+                postToViewer({ type: "trilium-text-editor-labels", labels: getTextEditorLabels() });
 
                 if (iframeRef.current?.contentWindow) {
                     iframeRef.current.contentWindow.addEventListener('click', () => {
@@ -587,6 +590,27 @@ function pdfReference(notePath: string, pageNumber: number, annotationId?: strin
         reference += `&annotation=${encodeURIComponent(annotationId)}`;
     }
     return reference;
+}
+
+function getTextEditorLabels(): PdfTextEditorLabels {
+    return {
+        editText: t("pdf.edit_text"),
+        loading: t("pdf.edit_text_loading"),
+        saving: t("pdf.edit_text_saving"),
+        hint: t("pdf.edit_text_hint"),
+        cannotEdit: t("pdf.edit_text_unavailable"),
+        failed: t("pdf.edit_text_failed"),
+        overflow: t("pdf.edit_text_overflow"),
+        unsupportedCharacters: t("pdf.edit_text_unsupported", { characters: "%s" }),
+        fontSize: t("pdf.font_size"),
+        bold: t("pdf.bold"),
+        italic: t("pdf.italic"),
+        color: t("pdf.text_color"),
+        undo: t("pdf.undo"),
+        redo: t("pdf.redo"),
+        done: t("pdf.done"),
+        addBlankPage: t("pdf.add_blank_page")
+    };
 }
 
 function createLoad(noteId: string, blobId: string, isEditable: boolean): PdfLoad {

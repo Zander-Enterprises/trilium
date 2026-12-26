@@ -9,6 +9,8 @@ const DEFAULT_MIMES: Record<NoteType, string> = {
     search: "",
     relationMap: "application/json",
     book: "",
+    folder: "",
+    space: "",
     noteMap: "",
     mermaid: "text/vnd.mermaid",
     canvas: "application/json",

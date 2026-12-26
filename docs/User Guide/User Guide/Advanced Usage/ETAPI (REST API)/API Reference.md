@@ -36,7 +36,7 @@ Create a note and place it into the note tree
 | --- | --- |
 | `parentNoteId`  <br>_required_ | [`EntityId`](#schema-EntityId)  <br>Note ID of the parent note in the tree |
 | `title`  <br>_required_ | `string` |
-| `type`  <br>_required_ | `string`  <br>One of `text`, `code`, `file`, `image`, `search`, `book`, `relationMap`, `render`. |
+| `type`  <br>_required_ | `string`  <br>One of `text`, `code`, `file`, `image`, `search`, `book`, `folder`, `space`, `relationMap`, `render`. |
 | `mime` | `string`  <br>this needs to be specified only for note types 'code', 'file', 'image'. |
 | `content`  <br>_required_ | `string` |
 | `notePosition` | `integer`  <br>Position of the note in the parent. Normal ordering is 10, 20, 30 ... So if you want to create a note on the first position, use e.g. 5, for second position 15, for last e.g. 1000000 |
@@ -336,7 +336,7 @@ Returns a note identified by its ID
     | --- | --- |
     | `noteId` | [`EntityId`](#schema-EntityId) |
     | `title` | `string`  <br>Title of the note. Returned as "\[protected\]" for protected notes, since ETAPI cannot open a protected session. |
-    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
     | `mime` | `string` |
     | `isProtected` | `boolean` |
     | `blobId` | `string`  <br>ID of the blob object which effectively serves as a content hash |
@@ -494,7 +494,7 @@ patch a note identified by the noteId with changes in the body
 | --- | --- |
 | `noteId` | [`EntityId`](#schema-EntityId) |
 | `title` | `string`  <br>Title of the note. Returned as "\[protected\]" for protected notes, since ETAPI cannot open a protected session. |
-| `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+| `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
 | `mime` | `string` |
 | `isProtected` | `boolean` |
 | `blobId` | `string`  <br>ID of the blob object which effectively serves as a content hash |
@@ -539,7 +539,7 @@ patch a note identified by the noteId with changes in the body
     | --- | --- |
     | `noteId` | [`EntityId`](#schema-EntityId) |
     | `title` | `string`  <br>Title of the note. Returned as "\[protected\]" for protected notes, since ETAPI cannot open a protected session. |
-    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
     | `mime` | `string` |
     | `isProtected` | `boolean` |
     | `blobId` | `string`  <br>ID of the blob object which effectively serves as a content hash |
@@ -2597,7 +2597,7 @@ Returns a revision identified by its ID
     | --- | --- |
     | `revisionId` | [`EntityId`](#schema-EntityId) |
     | `noteId` | [`EntityId`](#schema-EntityId) |
-    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
     | `mime` | `string` |
     | `isProtected` | `boolean` |
     | `title` | `string` |
@@ -2738,7 +2738,7 @@ returns an "inbox" note, into which note can be created. Date will be used depen
     | --- | --- |
     | `noteId` | [`EntityId`](#schema-EntityId) |
     | `title` | `string`  <br>Title of the note. Returned as "\[protected\]" for protected notes, since ETAPI cannot open a protected session. |
-    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
     | `mime` | `string` |
     | `isProtected` | `boolean` |
     | `blobId` | `string`  <br>ID of the blob object which effectively serves as a content hash |
@@ -2851,7 +2851,7 @@ returns a day note for a given date. Gets created if doesn't exist.
     | --- | --- |
     | `noteId` | [`EntityId`](#schema-EntityId) |
     | `title` | `string`  <br>Title of the note. Returned as "\[protected\]" for protected notes, since ETAPI cannot open a protected session. |
-    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
     | `mime` | `string` |
     | `isProtected` | `boolean` |
     | `blobId` | `string`  <br>ID of the blob object which effectively serves as a content hash |
@@ -2964,7 +2964,7 @@ Returns the day note for the first day of the week containing the given date, ho
     | --- | --- |
     | `noteId` | [`EntityId`](#schema-EntityId) |
     | `title` | `string`  <br>Title of the note. Returned as "\[protected\]" for protected notes, since ETAPI cannot open a protected session. |
-    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
     | `mime` | `string` |
     | `isProtected` | `boolean` |
     | `blobId` | `string`  <br>ID of the blob object which effectively serves as a content hash |
@@ -3077,7 +3077,7 @@ Returns a week note for a given ISO week (format YYYY-Www, e.g., 2025-W01). The 
     | --- | --- |
     | `noteId` | [`EntityId`](#schema-EntityId) |
     | `title` | `string`  <br>Title of the note. Returned as "\[protected\]" for protected notes, since ETAPI cannot open a protected session. |
-    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
     | `mime` | `string` |
     | `isProtected` | `boolean` |
     | `blobId` | `string`  <br>ID of the blob object which effectively serves as a content hash |
@@ -3190,7 +3190,7 @@ Returns a month note for a given month (format YYYY-MM, e.g., 2022-02). The note
     | --- | --- |
     | `noteId` | [`EntityId`](#schema-EntityId) |
     | `title` | `string`  <br>Title of the note. Returned as "\[protected\]" for protected notes, since ETAPI cannot open a protected session. |
-    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
     | `mime` | `string` |
     | `isProtected` | `boolean` |
     | `blobId` | `string`  <br>ID of the blob object which effectively serves as a content hash |
@@ -3303,7 +3303,7 @@ Returns a year note for a given year (format YYYY, e.g., 2022). The note is crea
     | --- | --- |
     | `noteId` | [`EntityId`](#schema-EntityId) |
     | `title` | `string`  <br>Title of the note. Returned as "\[protected\]" for protected notes, since ETAPI cannot open a protected session. |
-    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+    | `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
     | `mime` | `string` |
     | `isProtected` | `boolean` |
     | `blobId` | `string`  <br>ID of the blob object which effectively serves as a content hash |
@@ -6034,7 +6034,7 @@ The same data is served by GET /api/metrics to the web session.
 | --- | --- |
 | `parentNoteId`  <br>_required_ | [`EntityId`](#schema-EntityId)  <br>Note ID of the parent note in the tree |
 | `title`  <br>_required_ | `string` |
-| `type`  <br>_required_ | `string`  <br>One of `text`, `code`, `file`, `image`, `search`, `book`, `relationMap`, `render`. |
+| `type`  <br>_required_ | `string`  <br>One of `text`, `code`, `file`, `image`, `search`, `book`, `folder`, `space`, `relationMap`, `render`. |
 | `mime` | `string`  <br>this needs to be specified only for note types 'code', 'file', 'image'. |
 | `content`  <br>_required_ | `string` |
 | `notePosition` | `integer`  <br>Position of the note in the parent. Normal ordering is 10, 20, 30 ... So if you want to create a note on the first position, use e.g. 5, for second position 15, for last e.g. 1000000 |
@@ -6052,7 +6052,7 @@ The same data is served by GET /api/metrics to the web session.
 | --- | --- |
 | `noteId` | [`EntityId`](#schema-EntityId) |
 | `title` | `string`  <br>Title of the note. Returned as "\[protected\]" for protected notes, since ETAPI cannot open a protected session. |
-| `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+| `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
 | `mime` | `string` |
 | `isProtected` | `boolean` |
 | `blobId` | `string`  <br>ID of the blob object which effectively serves as a content hash |
@@ -6207,7 +6207,7 @@ Revision represents a snapshot of note's title and content at some point in the 
 | --- | --- |
 | `revisionId` | [`EntityId`](#schema-EntityId) |
 | `noteId` | [`EntityId`](#schema-EntityId) |
-| `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
+| `type` | `string`  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `webView`, `shortcut`, `doc`, `contentWidget`, `launcher`. |
 | `mime` | `string` |
 | `isProtected` | `boolean` |
 | `title` | `string` |

@@ -396,7 +396,7 @@ Core note operations
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -1385,7 +1385,7 @@ Answers the ToC cache of a note, and builds and saves it first when it is not va
 
 | Property | Description |
 | --- | --- |
-| `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+| `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
 | `mime`  <br>_required_ | `string` |
 
 </div>
@@ -1492,7 +1492,7 @@ Answers the ToC cache of a note, and builds and saves it first when it is not va
 | --- | --- |
 | `title`  <br>_required_ | `string` |
 | `content` | `string` |
-| `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+| `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
 | `mime` | `string` |
 | `isProtected` | `boolean` |
 | `isExpanded` | `boolean` |
@@ -1593,7 +1593,7 @@ Answers the ToC cache of a note, and builds and saves it first when it is not va
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -1728,7 +1728,7 @@ Duplicates the note, without its children, after it under `parentNoteId`, the pa
     | `revisionId` | `string` |
     | `noteId` | `string` |
     | `title` | `string` |
-    | `type` | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type` | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime` | `string` |
     | `dateCreated` | [`DateTime`](#schema-DateTime) |
     | `utcDateCreated` | [`UtcDateTime`](#schema-UtcDateTime)  <br>Result of `new Date().toISOString().replace('T', ' ')` |
@@ -3943,7 +3943,7 @@ The twin of `POST /api/notes/{noteId}/toc/build` for an attachment.
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -4453,7 +4453,7 @@ Keeps the changes that an editor could not save, after a conflict or a conversio
     | `revisionId` | `string` |
     | `noteId` | `string` |
     | `title` | `string` |
-    | `type` | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type` | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime` | `string` |
     | `dateCreated` | [`DateTime`](#schema-DateTime) |
     | `utcDateCreated` | [`UtcDateTime`](#schema-UtcDateTime)  <br>Result of `new Date().toISOString().replace('T', ' ')` |
@@ -6920,7 +6920,7 @@ Special note types (calendar, inbox)
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7012,7 +7012,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7067,7 +7067,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7122,7 +7122,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7177,7 +7177,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7226,7 +7226,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7275,7 +7275,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7331,7 +7331,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7421,7 +7421,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7513,7 +7513,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7587,7 +7587,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7661,7 +7661,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7733,7 +7733,7 @@ Reports the destination `/api/special-notes/inbox/{date}` would use, without cre
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -7999,7 +7999,7 @@ External integrations (clipper, sender)
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -8075,7 +8075,7 @@ External integrations (clipper, sender)
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -8227,7 +8227,7 @@ External integrations (clipper, sender)
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -8301,7 +8301,7 @@ External integrations (clipper, sender)
     | --- | --- |
     | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
     | `title`  <br>_required_ | `string`  <br>Note title |
-    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+    | `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
     | `mime`  <br>_required_ | `string`  <br>MIME type |
     | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
     | `blobId` | `string`  <br>ID of content blob |
@@ -8902,7 +8902,7 @@ Lists the icons that the icon picker searches. The bootstrap data names only the
 | --- | --- |
 | `noteId`  <br>_required_ | `string`  <br>12-character note ID |
 | `title`  <br>_required_ | `string`  <br>Note title |
-| `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+| `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
 | `mime`  <br>_required_ | `string`  <br>MIME type |
 | `isProtected`  <br>_required_ | `boolean`  <br>Whether note is protected |
 | `blobId` | `string`  <br>ID of content blob |
@@ -8915,7 +8915,7 @@ Lists the icons that the icon picker searches. The bootstrap data names only the
 
 Type: `string`
 
-One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`.
+One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`.
 
 ### <a id="schema-Blob"></a>`Blob`
 
@@ -8970,7 +8970,7 @@ One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book
 | `revisionId` | `string` |
 | `noteId` | `string` |
 | `title` | `string` |
-| `type` | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+| `type` | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
 | `mime` | `string` |
 | `dateCreated` | [`DateTime`](#schema-DateTime) |
 | `utcDateCreated` | [`UtcDateTime`](#schema-UtcDateTime)  <br>Result of `new Date().toISOString().replace('T', ' ')` |
@@ -9174,7 +9174,7 @@ The blocks can no longer be saved apart: the note was converted (`format`), or t
 | --- | --- |
 | `title`  <br>_required_ | `string` |
 | `content` | `string` |
-| `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
+| `type`  <br>_required_ | [`NoteType`](#schema-NoteType)  <br>One of `text`, `code`, `render`, `file`, `image`, `search`, `relationMap`, `book`, `folder`, `space`, `noteMap`, `mermaid`, `canvas`, `webView`, `launcher`, `doc`, `contentWidget`, `mindMap`, `geoMap`. |
 | `mime` | `string` |
 | `isProtected` | `boolean` |
 | `isExpanded` | `boolean` |

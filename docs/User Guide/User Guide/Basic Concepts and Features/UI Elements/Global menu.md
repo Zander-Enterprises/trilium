@@ -7,6 +7,10 @@ The global menu configures the current window (zoom, keeping the window on top),
 
 See [Vertical and horizontal layout](Vertical%20and%20horizontal%20layout.md) since the position of the global menu is changed based on which layout has been selected.
 
+## Launchers
+
+In the compact layout, the menu starts with the launchers of the <a class="reference-link" href="Launch%20Bar.md">Launch Bar</a>, such as the calendar, the bookmarks and the note map.
+
 ## Reminders
 
 _Reminders_, right after _Deleted notes_, opens the <a class="reference-link" href="../Notifications/Reminder%20list.md">Reminder list</a> in a new tab. On mobile, it is the fourth card at the top of the menu.

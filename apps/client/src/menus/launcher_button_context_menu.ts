@@ -1,4 +1,4 @@
-import type { ToggleInParentResponse } from "@triliumnext/commons";
+import type { LayoutOrientation, ToggleInParentResponse } from "@triliumnext/commons";
 
 import appContext from "../components/app_context.js";
 import type FNote from "../entities/fnote.js";
@@ -222,7 +222,8 @@ function buildLaunchBarManagementItems(): MenuItem<string>[] {
             uiIcon: "bx bx-layout",
             items: [
                 buildOrientationItem("vertical", orientation),
-                buildOrientationItem("horizontal", orientation)
+                buildOrientationItem("horizontal", orientation),
+                buildOrientationItem("compact", orientation)
             ]
         });
     }
@@ -230,11 +231,10 @@ function buildLaunchBarManagementItems(): MenuItem<string>[] {
     return items;
 }
 
-function buildOrientationItem(target: "vertical" | "horizontal", currentOrientation: string): MenuItem<string> {
+function buildOrientationItem(target: LayoutOrientation, currentOrientation: string): MenuItem<string> {
     const isCurrent = currentOrientation === target;
-    const label = target === "vertical" ? t("theme.layout-vertical-title") : t("theme.layout-horizontal-title");
     return {
-        title: label,
+        title: ORIENTATION_TITLES[target](),
         // `bx-empty` reserves the icon slot so unchecked items stay aligned with the checked one.
         uiIcon: "bx bx-empty",
         checked: isCurrent,
@@ -242,7 +242,13 @@ function buildOrientationItem(target: "vertical" | "horizontal", currentOrientat
     };
 }
 
-async function setLayoutOrientation(orientation: "vertical" | "horizontal") {
+const ORIENTATION_TITLES: Record<LayoutOrientation, () => string> = {
+    vertical: () => t("theme.layout-vertical-title"),
+    horizontal: () => t("theme.layout-horizontal-title"),
+    compact: () => t("theme.layout-compact-title")
+};
+
+async function setLayoutOrientation(orientation: LayoutOrientation) {
     if (options.get("layoutOrientation") === orientation) {
         return;
     }

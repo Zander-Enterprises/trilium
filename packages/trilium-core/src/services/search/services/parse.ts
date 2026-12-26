@@ -22,6 +22,7 @@ import type { TokenData, TokenStructure } from "./types.js";
 import type Expression from "../expressions/expression.js";
 import IsHiddenExp from "../expressions/is_hidden.js";
 import NotExp from "../expressions/not.js";
+import NotInArchiveExp from "../expressions/not_in_archive.js";
 import OCRContentExpression from "../expressions/ocr_content.js";
 import OrExp from "../expressions/or.js";
 import ReminderComparisonExp, { ReminderQueryState } from "../expressions/reminder_comparison.js";
@@ -554,7 +555,7 @@ export function applySearchContext(
     searchContext: SearchContext, expressions: (Expression | null | undefined)[]
 ) {
     let exp = AndExp.of([
-        searchContext.includeArchivedNotes ? null : new PropertyComparisonExp(searchContext, "isarchived", "=", "false"),
+        searchContext.includeArchivedNotes ? null : new NotInArchiveExp(),
         getAncestorExp(searchContext),
         ...expressions
     ]);

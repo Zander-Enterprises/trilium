@@ -18,7 +18,6 @@ function buildArgs(overrides: {
     mime?: string;
     iconClass?: string | undefined;
     workspaceIconClass?: string | undefined;
-    isFolder?: () => boolean;
     getLabelValue?: (name: string) => string | null;
     pluginIcon?: string;
 }) {
@@ -28,7 +27,6 @@ function buildArgs(overrides: {
         mime: "",
         iconClass: undefined,
         workspaceIconClass: undefined,
-        isFolder: () => false,
         getLabelValue: () => null,
         ...overrides
     };
@@ -141,19 +139,23 @@ describe("getNoteIcon", () => {
         expect(icon).toBe("bx bx-share-alt");
     });
 
-    it("returns the folder icon for a text note that is a folder", () => {
-        const icon = getNoteIcon(buildArgs({ type: "text", isFolder: () => true }));
-        expect(icon).toBe("bx bx-folder");
+    it("tells the types apart, and gives the folder icon to folders only", () => {
+        const icons = [
+            { type: "folder" }, { type: "text" }, { type: "canvas" }, { type: "spreadsheet" },
+            { type: "code", mime: "text/x-markdown" }, { type: "file", mime: "application/pdf" }
+        ].map((args) => getNoteIcon(buildArgs(args as { type: NoteType, mime?: string })));
+        expect(icons[0]).toBe("bx bx-folder");
+        expect(new Set(icons).size).toBe(icons.length);
     });
 
-    it("draws a located text note as a pin, ahead of the folder icon but behind its own", () => {
+    it("draws a located text note as a pin, behind its own icon", () => {
         // The pin is what a marker wears without one being written onto it, so an icon the geo map
         // hands down through `#child:iconClass` or a template still applies (see the map's api).
         const located = (value = "48.85,2.36") =>
             (name: string) => name === GEO_LOCATION_ATTRIBUTE ? value : null;
 
         expect(getNoteIcon(buildArgs({ getLabelValue: located() }))).toBe("bx bx-pin");
-        expect(getNoteIcon(buildArgs({ getLabelValue: located(), isFolder: () => true })))
+        expect(getNoteIcon(buildArgs({ getLabelValue: located() })))
             .toBe("bx bx-pin");
         expect(getNoteIcon(buildArgs({ getLabelValue: located(), iconClass: "bx bx-store" })))
             .toBe("bx bx-store");
@@ -172,7 +174,7 @@ describe("getNoteIcon", () => {
         expect([ "clippings", "page", "note", "tabs", "share" ].map((clipType) =>
             getNoteIcon(buildArgs({ getLabelValue: clipped(clipType) }))))
             .toEqual([ "bx bx-paperclip", "bx bx-globe", "bx bx-bookmark", "bx bx-window-alt", "bx bx-share" ]);
-        expect(getNoteIcon(buildArgs({ getLabelValue: clipped("page"), isFolder: () => true })))
+        expect(getNoteIcon(buildArgs({ getLabelValue: clipped("page") })))
             .toBe("bx bx-globe");
         expect(getNoteIcon(buildArgs({ getLabelValue: clipped("page"), iconClass: "bx bx-star" })))
             .toBe("bx bx-star");
@@ -181,12 +183,12 @@ describe("getNoteIcon", () => {
         }
     });
 
-    it("draws a recorded meeting by its label, ahead of a start date and the folder icon", () => {
+    it("draws a recorded meeting by its label, ahead of a start date", () => {
         const labelled = (labels: Record<string, string>) => (name: string) => labels[name] ?? null;
         const meeting = labelled({ [MEETING_RECORDING_LABEL]: "" });
 
         expect(getNoteIcon(buildArgs({ getLabelValue: meeting }))).toBe(MEETING_RECORDING_ICON);
-        expect(getNoteIcon(buildArgs({ getLabelValue: meeting, isFolder: () => true })))
+        expect(getNoteIcon(buildArgs({ getLabelValue: meeting })))
             .toBe(MEETING_RECORDING_ICON);
         expect(getNoteIcon(buildArgs({
             getLabelValue: labelled({ [MEETING_RECORDING_LABEL]: "", startDate: "2026-10-13" })
@@ -201,7 +203,7 @@ describe("getNoteIcon", () => {
         expect(getNoteIcon(buildArgs({ getLabelValue: labelled({ startDate: "2026-10-12" }) })))
             .toBe(CALENDAR_EVENT_ICON);
         expect(getNoteIcon(buildArgs({
-            getLabelValue: labelled({ startDate: "2026-10-12" }), isFolder: () => true
+            getLabelValue: labelled({ startDate: "2026-10-12" })
         }))).toBe(CALENDAR_EVENT_ICON);
         expect(getNoteIcon(buildArgs({
             getLabelValue: labelled({ "calendar:startDate": "due", due: "2026-10-12" })
@@ -250,8 +252,8 @@ describe("getNoteIcon", () => {
         }))).toBe("bx bx-shape-polygon");
     });
 
-    it("returns the note icon for a text note that is not a folder", () => {
-        const icon = getNoteIcon(buildArgs({ type: "text", isFolder: () => false }));
+    it("returns the note icon for a text note", () => {
+        const icon = getNoteIcon(buildArgs({ type: "text" }));
         expect(icon).toBe("bx bx-note");
     });
 

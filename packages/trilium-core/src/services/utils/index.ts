@@ -27,7 +27,7 @@ export function isLinux() { return getPlatform().isLinux; }
 export function isEInkDevice() { return getPlatform().getEnv("TRILIUM_EINK_DEVICE") === "true"; }
 
 // render and book are string note in the sense that they are expected to contain empty string
-const STRING_NOTE_TYPES = new Set(["text", "code", "relationMap", "search", "render", "book", "mermaid", "canvas", "webView", "plugin"]);
+const STRING_NOTE_TYPES = new Set(["text", "code", "relationMap", "search", "render", "book", "folder", "space", "mermaid", "canvas", "webView", "plugin"]);
 const STRING_MIME_TYPES = new Set([
     "application/javascript", "application/x-javascript", "application/json", "application/x-sql",
     "image/svg+xml", "application/inkml+xml", CANVAS_ATTACHMENT_MIME

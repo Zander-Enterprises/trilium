@@ -229,7 +229,8 @@ describe("Launch bar management", () => {
         const rows = (orientation.items ?? []).filter((row): row is MenuCommandItem<string> => "title" in row);
         expect(rows.map(({ title, checked }) => [ title, checked ])).toEqual([
             [ "theme.layout-vertical-title", true ],
-            [ "theme.layout-horizontal-title", false ]
+            [ "theme.layout-horizontal-title", false ],
+            [ "theme.layout-compact-title", false ]
         ]);
         const [ vertical, horizontal ] = rows;
         await vertical.handler?.(vertical, new MouseEvent("click"));

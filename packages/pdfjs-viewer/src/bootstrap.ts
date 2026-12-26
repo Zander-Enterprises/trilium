@@ -3,6 +3,7 @@ import { setupPositionTracking } from "./position";
 import { setupTocBuild } from "./toc";
 import { announceModified, hasPageEdits, serializeDocument, setupPageEditing } from "./page_editing";
 import { setupPdfPages } from "./pages";
+import { commitPendingText, setupTextEditing } from "./text_editing";
 import { setupPdfAttachments } from "./attachments";
 import { setupPdfLayers } from "./layers";
 import { setupPdfAnnotations, setupAnnotationLiveUpdates } from "./annotations";
@@ -39,6 +40,8 @@ export async function main() {
     }
 
     if (isEditable) {
+        // Before the first await: the parent posts the labels as soon as the frame has loaded.
+        setupTextEditing();
         interceptPersistence();
         // Trilium owns the unsaved-changes prompt; pdf.js' own one would fire on every
         // reload once an annotation exists, even after saving. Must stay before the first
@@ -245,6 +248,7 @@ export function manageSave(signal?: AbortSignal) {
             // An in-progress edit (e.g. an uncommitted ink drawing session) is not part of
             // annotationStorage yet and would be silently dropped by saveDocument().
             commitPendingAnnotationEdits(pointerDown);
+            await commitPendingText();
             const isPageEdit = hasPageEdits();
             const data = await serializeDocument(app);
             window.parent.postMessage({

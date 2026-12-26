@@ -180,6 +180,25 @@ describe("DesktopLayout", () => {
         expect(statusBar?.previousElementSibling?.id).toBe("vertical-main-container");
     });
 
+    it("puts the launch bar into the left pane in the compact layout, above the quick search", () => {
+        options.set("layoutOrientation", "compact");
+        let container: HTMLElement | undefined;
+        act(() => { container = renderInto(<Layout />); });
+        const bars = container?.querySelectorAll("#launcher-pane");
+
+        expect(bars).toHaveLength(1);
+        expect(bars?.[0].classList.contains("compact")).toBe(true);
+        expect(bars?.[0].parentElement?.id).toBe("left-pane");
+        expect(bars?.[0].nextElementSibling?.querySelector(".quick-search, .custom-left-pane")
+            ?? bars?.[0].nextElementSibling).not.toBeNull();
+        expect(container?.querySelector("#left-pane .quick-search")).not.toBeNull();
+        // The pane can be shown again from the tab bar while it is hidden.
+        expect(container?.querySelector("#rest-pane > .tab-row-container .left-pane-toggle-button")).not.toBeNull();
+        expect(document.body.classList.contains("layout-compact")).toBe(true);
+        expect(document.body.classList.contains("layout-vertical")).toBe(true);
+        document.body.classList.remove("layout-compact", "layout-vertical");
+    });
+
     it("puts the launch bar above the main container in the horizontal layout", () => {
         options.set("layoutOrientation", "horizontal");
         let container: HTMLElement | undefined;

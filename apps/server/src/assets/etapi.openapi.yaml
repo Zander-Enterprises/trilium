@@ -2074,6 +2074,8 @@ components:
                         - image
                         - search
                         - book
+                        - folder
+                        - space
                         - relationMap
                         - render
                 mime:
@@ -2137,6 +2139,8 @@ components:
                             search,
                             relationMap,
                             book,
+                            folder,
+                            space,
                             noteMap,
                             mermaid,
                             webView,
@@ -2412,6 +2416,8 @@ components:
                             search,
                             relationMap,
                             book,
+                            folder,
+                            space,
                             noteMap,
                             mermaid,
                             webView,

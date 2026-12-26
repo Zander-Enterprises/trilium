@@ -112,11 +112,11 @@ function getDefaultKeyboardActions() {
             scope: "note-tree"
         },
         {
-            actionName: "toggleArchivedNotes",
-            friendlyName: t("keyboard_action_names.toggle-archived-notes"),
-            iconClass: "bx bx-low-vision",
+            actionName: "showArchive",
+            friendlyName: t("keyboard_action_names.show-archive"),
+            iconClass: "bx bx-archive",
             defaultShortcuts: (!isMac()) ? ["Ctrl+H"] : ["CommandOrControl+Shift+H"],
-            description: t("keyboard_actions.toggle-archived-notes"),
+            description: t("keyboard_actions.show-archive"),
             scope: "window"
         },
 

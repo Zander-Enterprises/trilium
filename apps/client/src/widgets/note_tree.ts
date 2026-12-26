@@ -17,6 +17,7 @@ import type FNote from "../entities/fnote.js";
 import type { TreeCommandNames } from "../menus/tree_context_menu.js";
 import branchService from "../services/branches.js";
 import froca from "../services/froca.js";
+import { archiveNotes } from "../services/archive.js";
 import hoistedNoteService from "../services/hoisted_note.js";
 import { t } from "../services/i18n.js";
 import keyboardActionsService from "../services/keyboard_actions.js";
@@ -49,13 +50,59 @@ const TPL = /*html*/`
         font-size: var(--tree-font-size);
         position: relative;
         min-height: 0;
+        display: flex;
+        flex-direction: column;
     }
 
     .tree {
-        height: 100%;
+        flex: 1 1 0;
+        min-height: 0;
         overflow: auto;
         padding-bottom: 35px;
         padding-top: 5px;
+    }
+
+    .tree-footer-button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        margin: 0 6px;
+        padding: 0 8px 0 6px;
+        height: 28px;
+        border: 0;
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--left-pane-text-color, var(--launcher-pane-text-color));
+        font-size: 14px;
+        opacity: .75;
+    }
+
+    .tree-footer-button > .bx {
+        width: 20px;
+        font-size: 16px;
+        text-align: center;
+    }
+
+    .tree-new-space-button {
+        margin-top: 6px;
+    }
+
+    .tree-archive-button {
+        margin-bottom: 6px;
+        /* Leaves room for the button of ".tree-actions". */
+        margin-inline-end: 48px;
+    }
+
+    .tree-popup-sidebar .tree-footer-button {
+        display: none;
+    }
+
+    .tree-footer-button:hover,
+    .tree-footer-button:focus-visible,
+    .tree-archive-button.drag-over {
+        background-color: var(--left-pane-item-hover-background, var(--hover-item-background-color));
+        opacity: 1;
     }
 
     .tree-actions {
@@ -104,6 +151,16 @@ const TPL = /*html*/`
     </style>
 
     <div class="tree scroll-edge-fade"></div>
+
+    <button type="button" class="tree-footer-button tree-new-space-button">
+        <span class="bx bx-plus"></span>
+        <span class="tree-archive-label">${t("space.new")}</span>
+    </button>
+
+    <button type="button" class="tree-footer-button tree-archive-button" data-trigger-command="showArchive">
+        <span class="bx bx-archive"></span>
+        <span class="tree-archive-label">${t("archive.title")}</span>
+    </button>
 
     <div class="tree-actions">
         <button class="tree-floating-button bx bx-layer-minus collapse-tree-button"
@@ -154,6 +211,44 @@ const BATCH_UPDATE_THRESHOLD = 10;
 
 /** How often a read-only database, whose reminder service does not run, reads the icons again. */
 const READ_ONLY_REMINDER_REFRESH_MS = 60_000;
+
+/** Whether the tree has something to unfold below the note. Archived children do not count. */
+export function hasShownChildren(note: FNote) {
+    return note.isFolder() && (note.type === "search" || note.isArchived
+        || note.getFilteredChildBranches().some((branch) => !branch.getNoteFromCache()?.isArchived));
+}
+
+/**
+ * The branches in the order of the tree: the spaces come after the notes that are in none, which
+ * would otherwise look like a part of the space above them.
+ */
+export function spacesLast(branches: FBranch[]) {
+    return [ ...branches.filter((branch) => !isSpaceBranch(branch)), ...branches.filter(isSpaceBranch) ];
+}
+
+function isSpaceBranch(branch: FBranch) {
+    return branch.parentNoteId === "root" && branch.getNoteFromCache()?.type === "space";
+}
+
+/**
+ * Where a drop on the heading of a space goes. A space has no place in another one, so it goes after
+ * that one, and a note dropped below the heading goes into the space.
+ */
+export function getHitModeOnSpace(hitMode: string, movesSpace: boolean) {
+    if (hitMode === "before") return hitMode;
+    return movesSpace ? "after" : "over";
+}
+
+/** The IDs of the notes that `dragStart` put into the text of a drag. Other text has none. */
+export function readDraggedNoteIds(text: string): string[] {
+    try {
+        const notes: unknown = JSON.parse(text);
+        return Array.isArray(notes)
+            ? notes.map((note) => note?.noteId).filter((noteId) => typeof noteId === "string") : [];
+    } catch {
+        return [];
+    }
+}
 
 export default class NoteTreeWidget extends NoteContextAwareWidget {
     private $tree!: JQuery<HTMLElement>;
@@ -240,6 +335,11 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
             this.toggleSettings(!this.isSettingsShown);
         });
 
+        this.$widget.find(".tree-new-space-button").on("click", () => {
+            void import("../services/spaces.js").then(({ createSpace }) => createSpace());
+        });
+        this.setupArchiveButton();
+
         // note tree starts initializing already during render which is atypical
         Promise.all([options.initializedPromise, froca.initializedPromise, whenPluginsListed()]).then(() => {
             this.applyDensity();
@@ -254,6 +354,23 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
         this.setupNoteTitleTooltip();
         // The tree renders when its pane first opens, after the startup has done this for the layout.
         keyboardActionsService.updateDisplayedShortcuts(this.$treeActions);
+    }
+
+    /** Notes dragged from the tree onto the Archive button are archived. */
+    private setupArchiveButton() {
+        const button = this.$widget.find(".tree-archive-button")[0];
+        button.addEventListener("dragover", (e) => {
+            if (!e.dataTransfer?.types.includes("text/plain")) return;
+            e.preventDefault();
+            button.classList.add("drag-over");
+        });
+        button.addEventListener("dragleave", () => button.classList.remove("drag-over"));
+        button.addEventListener("drop", (e) => {
+            e.preventDefault();
+            button.classList.remove("drag-over");
+            const noteIds = readDraggedNoteIds(e.dataTransfer?.getData("text") ?? "");
+            void froca.getNotes(noteIds, true).then(archiveNotes);
+        });
     }
 
     setupNoteTitleTooltip() {
@@ -280,15 +397,6 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
         this.$tree.on("mouseenter", "span.fancytree-title", (e) => {
             e.currentTarget.title = isEnclosing(this.$tree, $(e.currentTarget)) ? "" : e.currentTarget.innerText;
         });
-    }
-
-    get hideArchivedNotes() {
-        return options.is(`hideArchivedNotes_${this.treeName}`);
-    }
-
-    async toggleArchivedNotes() {
-        await options.toggle(`hideArchivedNotes_${this.treeName}`);
-        await this.reloadTreeFromCache();
     }
 
     get autoCollapseNoteTree() {
@@ -319,7 +427,6 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
             if (!this.isSettingsShown) return;
             renderReactWidgetAtElement(this, h(TreeSettings, {
                 anchor: this.$treeActions[0],
-                onHideArchivedNotesChange: () => this.reloadTreeFromCache(),
                 onClose: () => this.toggleSettings(false)
             }), this.settingsContainer);
         });
@@ -561,15 +668,21 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
 
                         // The marker for "after" an expanded note sits above its first child, so the
                         // drop goes there rather than to the note's next sibling.
-                        const firstChild = data.hitMode === "after" ? firstChildBelow(node) : undefined;
+                        const movesSpace = notes.some(({ noteId }) => noteId
+                            && froca.getNoteFromCache(noteId)?.type === "space");
+                        const betweenSpaces = movesSpace && node.data.noteType === "space";
+                        const firstChild = data.hitMode === "after" && !betweenSpaces
+                            ? firstChildBelow(node) : undefined;
+                        const hitMode = node.data.noteType === "space"
+                            ? getHitModeOnSpace(data.hitMode, movesSpace) : data.hitMode;
 
                         if (firstChild) {
                             branchService.moveBeforeBranch(selectedBranchIds, firstChild.data.branchId);
-                        } else if (data.hitMode === "before") {
+                        } else if (hitMode === "before") {
                             branchService.moveBeforeBranch(selectedBranchIds, node.data.branchId);
-                        } else if (data.hitMode === "after") {
+                        } else if (hitMode === "after") {
                             branchService.moveAfterBranch(selectedBranchIds, node.data.branchId);
-                        } else if (data.hitMode === "over") {
+                        } else if (hitMode === "over") {
                             branchService.moveToParentNote(selectedBranchIds, node.data.branchId, this.componentId, treeService.getNotePath(node));
                         } else {
                             throw new Error(`Unknown hitMode '${data.hitMode}'`);
@@ -722,8 +835,6 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
 
         const noteList: Fancytree.FancytreeNewNode[] = [];
 
-        const hideArchivedNotes = this.hideArchivedNotes;
-
         let childBranches = parentNote.getFilteredChildBranches();
 
         if (parentNote.type === "search" && childBranches.length > MAX_SEARCH_RESULTS_IN_TREE) {
@@ -747,13 +858,10 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
             }
         }
 
-        for (const branch of childBranches) {
-            if (hideArchivedNotes) {
-                const note = branch.getNoteFromCache();
-
-                if (!note || note.hasLabel("archived")) {
-                    continue;
-                }
+        for (const branch of spacesLast(childBranches)) {
+            // The Archive holds the archived notes. The tree shows them only below one that is open.
+            if (!parentNote.isArchived && branch.getNoteFromCache()?.isArchived) {
+                continue;
             }
 
             const node = this.prepareNode(branch);
@@ -778,8 +886,9 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
         }
 
         node.data.isProtected = note.isProtected;
+        const changesPlace = node.data.noteType !== note.type && [ node.data.noteType, note.type ].includes("space");
         node.data.noteType = note.type;
-        node.folder = note.isFolder();
+        node.folder = hasShownChildren(note);
         node.icon = note.getIcon();
         node.extraClasses = this.getExtraClasses(note);
         node.title = this.getTitleHtml(note, branch);
@@ -789,6 +898,7 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
         }
 
         node.renderTitle();
+        if (changesPlace) this.sortChildren(node.getParent());
     }
 
     prepareNode(branch: FBranch, forceLazy = false) {
@@ -799,7 +909,7 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
             return null;
         }
 
-        const isFolder = note.isFolder();
+        const isFolder = hasShownChildren(note);
 
         const node: Fancytree.FancytreeNewNode = {
             noteId: note.noteId,
@@ -857,6 +967,10 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
         }
 
         extraClasses.push(utils.getNoteTypeClass(note.type));
+
+        if (note.type === "space" && note.getOwnedLabelValue("iconClass")) {
+            extraClasses.push("has-own-icon");
+        }
 
         if (note.mime) {
             // some notes should not have mime type (e.g. render)
@@ -1308,8 +1422,7 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
                 const note = froca.getNoteFromCache(attrRow.noteId);
 
                 if (note) {
-                    // change of archived status can mean the note should not be displayed in the tree at all
-                    // depending on the value of this.hideArchivedNotes
+                    // An archived note leaves the tree, and a restored one comes back.
                     for (const parentNote of note.getParentNotes()) {
                         refreshCtx.noteIdsToReload.add(parentNote.noteId);
                     }
@@ -1574,7 +1687,8 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
                 return 0;
             }
 
-            return branchA.notePosition - branchB.notePosition;
+            return Number(isSpaceBranch(branchA)) - Number(isSpaceBranch(branchB))
+                || branchA.notePosition - branchB.notePosition;
         });
     }
 
@@ -1643,6 +1757,9 @@ export default class NoteTreeWidget extends NoteContextAwareWidget {
             return;
         }
 
+        // A new space goes to the top level, which a hoisted tree does not show.
+        this.$widget.find(".tree-new-space-button")
+            .toggleClass("hidden-int", this.noteContext.hoistedNoteId !== "root");
         this.lastFilteredHoistedNotePath = hoistedNotePath;
 
         if (hoistedNotePath) {

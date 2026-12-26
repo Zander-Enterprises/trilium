@@ -10,7 +10,7 @@ const enum KeyboardActionNamesEnum {
     collapseTree,
     collapseSubtree,
     sortChildNotes,
-    toggleArchivedNotes,
+    showArchive,
     createNoteAfter,
     createNoteInto,
     createNoteIntoInbox,

@@ -183,6 +183,8 @@ export const ALLOWED_NOTE_TYPES = [
     "canvas",
     "mermaid",
     "book",
+    "folder",
+    "space",
     "webView",
     "code",
     "mindMap",

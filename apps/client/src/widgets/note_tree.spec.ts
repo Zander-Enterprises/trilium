@@ -20,7 +20,9 @@ import treeService from "../services/tree.js";
 import ws from "../services/ws.js";
 import { buildNote } from "../test/easy-froca.js";
 import { formatDateTime } from "../utils/formatters.js";
-import NoteTreeWidget, { publishDropMarkerShift } from "./note_tree.js";
+import NoteTreeWidget, {
+    getHitModeOnSpace, hasShownChildren, publishDropMarkerShift, readDraggedNoteIds, spacesLast
+} from "./note_tree.js";
 
 vi.mock("../services/import.js", () => ({ uploadFiles: vi.fn() }));
 vi.mock("../plugins/plugins.js", () => ({ whenPluginsListed: () => Promise.resolve() }));
@@ -887,3 +889,39 @@ function createTitledNode(noteId: string) {
 function reminderIconOf({ span }: { span: HTMLElement }) {
     return span.querySelector<HTMLElement>(".fancytree-title .reminder-indicator");
 }
+
+describe("the Archive in the tree", () => {
+    it("does not count archived children, except below an archived note", () => {
+        const child = { title: "Child", "#archived": "" };
+        expect(hasShownChildren(buildNote({ title: "Plain", children: [ child ] }))).toBe(false);
+        expect(hasShownChildren(buildNote({
+            title: "Mixed", children: [ child, { title: "Other" } ]
+        }))).toBe(true);
+        expect(hasShownChildren(buildNote({
+            title: "Archived", "#archived": "", children: [ child ]
+        }))).toBe(true);
+    });
+
+    it("puts the spaces after the notes that are in none", () => {
+        const root = buildNote({ id: "root", title: "root", children: [
+            { id: "work", title: "Work", type: "space" }, { id: "loose", title: "Loose" },
+            { id: "home", title: "Home", type: "space" }, { id: "later", title: "Later" }
+        ] });
+        expect(spacesLast(root.getChildBranches()).map(({ noteId }) => noteId))
+            .toEqual([ "loose", "later", "work", "home" ]);
+
+        // A space goes beside another one, and a note goes into it.
+        expect([ "before", "over", "after" ].map((mode) => getHitModeOnSpace(mode, true)))
+            .toEqual([ "before", "after", "after" ]);
+        expect([ "before", "over", "after" ].map((mode) => getHitModeOnSpace(mode, false)))
+            .toEqual([ "before", "over", "over" ]);
+    });
+
+    it("reads the notes of a drag and nothing from other text", () => {
+        expect(readDraggedNoteIds(JSON.stringify([ { noteId: "a" }, { title: "b" }, null ])))
+            .toEqual([ "a" ]);
+        for (const text of [ "", "hello", "{}", "3" ]) {
+            expect(readDraggedNoteIds(text)).toEqual([]);
+        }
+    });
+});

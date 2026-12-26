@@ -17,15 +17,12 @@ import SegmentedChoice, { type SegmentedChoiceOption } from "./react/SegmentedCh
 export interface TreeSettingsProps {
     /** The tree toolbar. The popup opens above its inline-end edge. */
     anchor: HTMLElement;
-    /** Called after the archived notes option is saved, so the tree can reload. */
-    onHideArchivedNotesChange: () => void;
     onClose: () => void;
 }
 
 /** The note tree settings popup. Each toggle saves its option as soon as it changes. */
 export default function TreeSettings(props: TreeSettingsProps) {
-    const { anchor, onHideArchivedNotesChange, onClose } = props;
-    const [ isArchivedHidden, setArchivedHidden ] = useTriliumOptionBool("hideArchivedNotes_main");
+    const { anchor, onClose } = props;
     const [ isAutoCollapsed, setAutoCollapsed ] = useTriliumOptionBool("autoCollapseNoteTree");
     const [ isFollowingActiveNote, setFollowingActiveNote ] =
         useTriliumOptionBool("treeScrollFollowNavigation");
@@ -72,19 +69,6 @@ export default function TreeSettings(props: TreeSettingsProps) {
                         options={densities}
                         currentValue={density}
                         onChange={setDensity}
-                    />
-                </OptionCardSection>
-
-                <OptionCardSection
-                    name="hide-archived-notes"
-                    label={t("note_tree.hide-archived-notes")}
-                >
-                    <FormToggle
-                        currentValue={isArchivedHidden}
-                        onChange={async (isHidden) => {
-                            await setArchivedHidden(isHidden);
-                            onHideArchivedNotesChange();
-                        }}
                     />
                 </OptionCardSection>
 

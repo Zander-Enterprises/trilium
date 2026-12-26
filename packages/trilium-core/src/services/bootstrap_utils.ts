@@ -1,4 +1,4 @@
-import { BootstrapDefinition, buildFontCss, getMonochromeTheme, type OptionMap } from "@triliumnext/commons";
+import { BootstrapDefinition, buildFontCss, getMonochromeTheme, type LayoutOrientation, type OptionMap } from "@triliumnext/commons";
 import { getSql } from "./sql";
 import protected_session from "./protected_session";
 import {
@@ -68,7 +68,7 @@ export default function getSharedBootstrapItems(assetPath: string, dbInitialized
     return {
         ...commonItems,
         headingStyle: options.headingStyle as "plain" | "underline" | "markdown",
-        layoutOrientation: options.layoutOrientation as "vertical" | "horizontal",
+        layoutOrientation: options.layoutOrientation as LayoutOrientation,
         maxEntityChangeIdAtLoad: sql.getValue<number>("SELECT COALESCE(MAX(id), 0) FROM entity_changes"),
         maxEntityChangeSyncIdAtLoad: sql.getValue<number>("SELECT COALESCE(MAX(id), 0) FROM entity_changes WHERE isSynced = 1"),
         documentIdHash: hashedBlobId(`trilium:notification-tabs:${options.documentId}`),

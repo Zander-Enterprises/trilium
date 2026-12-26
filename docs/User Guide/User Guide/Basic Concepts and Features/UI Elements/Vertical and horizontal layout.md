@@ -1,5 +1,5 @@
 # Vertical and horizontal layout
-Trilium supports two different layouts, based on your preference.
+Trilium supports three different layouts, based on your preference.
 
 ### Vertical layout
 
@@ -25,8 +25,17 @@ The horizontal layout is a more traditional layout, since it bears similarity wi
 
 ![](Vertical%20and%20horizontal%20layout_image.jpg)
 
+### Compact layout
+
+The compact layout has no <a class="reference-link" href="Launch%20Bar.md">Launch Bar</a> beside or above the notes, which leaves more room for them:
+
+*   The top of the <a class="reference-link" href="Note%20Tree.md">Note Tree</a> has a row with the menu, the sync status, the button that transcribes a meeting and the button that creates a note, from left to right. The <a class="reference-link" href="../Navigation/Quick%20search.md">Quick search</a> is below it.
+*   The other launchers are at the top of the <a class="reference-link" href="Global%20menu.md">Global menu</a>, which opens from the <span class="tn-icon cke cke-trilium"></span> icon. _Configure launch bar_ still decides which ones are there and in which order. Custom widgets are not shown, since they draw their own button. The keyboard shortcuts of the launchers keep working.
+*   The sync status shows once <a class="reference-link" href="../../Installation%20%26%20Setup/Synchronization.md">Synchronization</a> is set up. The button that transcribes a meeting shows only in the desktop application, and opens the settings while the transcription is off. See <a class="reference-link" href="../../Meeting%20transcription.md">Meeting transcription</a>.
+*   The <a class="reference-link" href="Note%20Tree.md">Note Tree</a> can be collapsed by pressing the small <span class="tn-icon bx bx-sidebar"></span> button to the left of the first tab. While collapsed, it can be peeked temporarily above the content by pressing the strip on the left edge of the app.
+
 ## Changing the layout
 
-Go to <a class="reference-link" href="Options.md">Options</a> and look for the _Appearance_ option on the left. Then look for the _Layout_ section, where there is the possibility to switch between the two available layouts.
+Go to <a class="reference-link" href="Options.md">Options</a> and look for the _Appearance_ option on the left. Then look for the _Layout_ section, where there is the possibility to switch between the available layouts.
 
-Clicking an option will immediately apply the selected layout by reloading the window.
+Clicking an option applies the selected layout immediately.

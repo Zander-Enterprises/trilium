@@ -1,6 +1,6 @@
 import "./appearance.css";
 
-import type { OptionDefinitions } from "@triliumnext/commons";
+import type { LayoutOrientation, OptionDefinitions } from "@triliumnext/commons";
 import { getMonochromeTheme, MONOCHROME_THEMES } from "@triliumnext/commons/src/lib/monochrome_themes.js";
 import { useMemo } from "preact/hooks";
 
@@ -228,7 +228,8 @@ function LayoutOrientation() {
                     onChange={setLayoutOrientation}
                     values={[
                         { key: "vertical", text: t("theme.layout-vertical-title"), illustration: <OrientationIllustration orientation="vertical" /> },
-                        { key: "horizontal", text: t("theme.layout-horizontal-title"), illustration: <OrientationIllustration orientation="horizontal" /> }
+                        { key: "horizontal", text: t("theme.layout-horizontal-title"), illustration: <OrientationIllustration orientation="horizontal" /> },
+                        { key: "compact", text: t("theme.layout-compact-title"), illustration: <OrientationIllustration orientation="compact" /> }
                     ]}
                 />
             </CardSection>
@@ -236,7 +237,7 @@ function LayoutOrientation() {
     );
 }
 
-function OrientationIllustration({ orientation }: { orientation: "vertical" | "horizontal" }) {
+function OrientationIllustration({ orientation }: { orientation: LayoutOrientation }) {
     const isHorizontal = orientation === "horizontal";
 
     return (
@@ -257,7 +258,7 @@ function OrientationIllustration({ orientation }: { orientation: "vertical" | "h
                 </div>
             )}
             <div className="main-area">
-                {!isHorizontal && (
+                {orientation === "vertical" && (
                     <div className="launcher-bar vertical">
                         <Icon icon="bx bx-menu" />
                         <Icon icon="bx bx-send" />
@@ -266,6 +267,14 @@ function OrientationIllustration({ orientation }: { orientation: "vertical" | "h
                     </div>
                 )}
                 <div className="tree-pane">
+                    {orientation === "compact" && (
+                        <div className="launcher-bar compact">
+                            <Icon icon="bx bx-menu" />
+                            <Icon icon="bx bx-wifi" />
+                            <Icon icon="bx bx-microphone" />
+                            <Icon icon="bx bx-file-blank" />
+                        </div>
+                    )}
                     <div className="tree-content" />
                 </div>
                 <div className="content-pane">

@@ -117,7 +117,7 @@ export function mapByNoteType(note: BNote, content: string | Uint8Array, format:
  */
 const REFUSED_NOTE_TYPES: string[] = [
     "image", "file", "code", "mindMap", "mermaid", "canvas", "spreadsheet", "relationMap", "noteMap",
-    "render", "book", "webView", "llmChat", "search"
+    "render", "book", "folder", "space", "webView", "llmChat", "search"
 ];
 
 /** The Content-Type of the note types whose stored content is exported in a format of its own. */

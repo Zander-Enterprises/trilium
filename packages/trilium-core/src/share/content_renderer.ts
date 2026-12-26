@@ -591,8 +591,8 @@ export function getContent(note: SNote | BNote, options: ShareRenderOptions = {}
     } else if (note.type === "book" && canHostAppView(note, options)
         && SHARE_HOSTED_VIEW_TYPES.includes(getViewType(note) ?? "")) {
         renderCollectionView(result, note, options);
-    } else if (note.type === "book") {
-        // A collection shows its child notes. What its content still holds from a type it was
+    } else if ([ "book", "folder", "space" ].includes(note.type)) {
+        // A collection, a folder or a space shows its child notes. What its content still holds from a type it was
         // switched from is never written into the page, which prints it as HTML.
         result.isEmpty = true;
         result.content = "";

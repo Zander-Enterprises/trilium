@@ -222,7 +222,7 @@ const defaultOptions: DefaultOption[] = [
     { name: "contentManagerViewMode", value: "category", isSynced: true },
     { name: "recentChangesGrouping", value: "day", isSynced: true },
     { name: "reminderListGrouping", value: "month", isSynced: true },
-    { name: "leftPaneWidth", value: "25", isSynced: false },
+    { name: "leftPaneWidth", value: "17", isSynced: false },
     { name: "mobileLeftPaneWidth", value: "0", isSynced: false },
     { name: "leftPaneVisible", value: "true", isSynced: false },
     { name: "rightPaneWidth", value: "25", isSynced: false },

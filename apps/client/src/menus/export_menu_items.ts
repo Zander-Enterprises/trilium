@@ -272,7 +272,7 @@ function getOwnItems<T>(note: FNote, notePath: string, enabled: boolean) {
  * The note types without content of their own to export: drawn from other notes, from a script, or
  * from a web page.
  */
-const CONTENTLESS_NOTE_TYPES: NoteType[] = [ "noteMap", "render", "book", "webView" ];
+const CONTENTLESS_NOTE_TYPES: NoteType[] = [ "noteMap", "render", "book", "folder", "space", "webView" ];
 
 /** The name of the format a note is saved in: a code note's language, or the note type. */
 function getOriginalFormatName(note: FNote) {

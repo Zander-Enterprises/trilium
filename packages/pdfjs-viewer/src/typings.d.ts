@@ -43,6 +43,8 @@ declare global {
                 getPageView(pageIndex: number): {
                     div: HTMLDivElement;
                     viewport: {
+                        /** The box of the page in PDF units: left, bottom, right, top. */
+                        viewBox: number[];
                         /** The size of the page in CSS pixels, at the zoom and rotation. */
                         width: number;
                         height: number;

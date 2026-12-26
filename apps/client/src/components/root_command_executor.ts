@@ -144,6 +144,10 @@ export default class RootCommandExecutor extends Component {
         });
     }
 
+    async showArchiveCommand() {
+        await appContext.tabManager.openTabWithNoteWithHoisting("_archive", { activate: true });
+    }
+
     async showHelpCommand() {
         await this.showAndHoistSubtree("_help");
     }

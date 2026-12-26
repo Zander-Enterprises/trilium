@@ -17,3 +17,152 @@
         font-style: italic;
     }
 }
+
+/* The narrow, nested look of the tree on a screen with a pointer. */
+body.desktop :is(#left-pane, .tree-popup-sidebar) .tree-wrapper {
+    --tree-row-height: 28px;
+    --tree-indent: 14px;
+    --tree-icon-size: 20px;
+
+    &.dense {
+        --tree-row-height: 24px;
+        --tree-indent: 12px;
+    }
+
+    .fancytree-node {
+        position: relative;
+        gap: 6px;
+        height: max(var(--tree-row-height), 1lh);
+        margin-block: 1px;
+        padding: 0 6px;
+        font-size: 14px;
+    }
+
+    .fancytree-title {
+        margin-inline-start: 0;
+        font-size: inherit;
+        text-overflow: ellipsis;
+    }
+
+    .fancytree-custom-icon {
+        flex: none;
+        width: var(--tree-icon-size);
+        height: var(--tree-icon-size);
+        font-size: 16px;
+    }
+
+    .ui-fancytree ul {
+        padding-inline-start: var(--tree-indent);
+    }
+
+    /* The root note and the top level start at the same edge. */
+    .ui-fancytree > li > ul {
+        padding-inline-start: 0;
+    }
+
+    .fancytree-container > li:first-child > span {
+        padding-inline-start: 6px;
+    }
+
+    .tree-item-button {
+        flex: none;
+        margin-inline: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        background: transparent;
+        box-shadow: none;
+        color: inherit;
+        font-size: 16px;
+        line-height: 20px;
+        opacity: .7;
+
+        &:hover {
+            background: var(--left-pane-item-hover-background, var(--hover-item-background-color));
+            box-shadow: none;
+            opacity: 1;
+        }
+    }
+
+    .fancytree-expander {
+        flex: none;
+        width: var(--tree-icon-size);
+        height: var(--tree-icon-size);
+        margin: 0;
+        line-height: var(--tree-icon-size);
+
+        &::before {
+            top: 0;
+            margin: 0;
+            font-size: 18px;
+            line-height: inherit;
+        }
+    }
+
+    /* The arrow takes the place of the icon while the pointer is over the row. */
+    @media (hover: hover) {
+        .fancytree-node:not(.fancytree-loading) > .fancytree-expander {
+            position: absolute;
+            inset-inline-start: 6px;
+            opacity: 0;
+        }
+
+        .fancytree-node.fancytree-folder:not(.fancytree-selected):is(:hover, .fancytree-focused:focus-within) {
+            > .fancytree-expander {
+                opacity: 1;
+            }
+
+            > .fancytree-custom-icon {
+                visibility: hidden;
+            }
+        }
+
+        .fancytree-loading > .fancytree-custom-icon {
+            display: none;
+        }
+    }
+
+    .fancytree-node:not(.fancytree-folder) > .fancytree-expander {
+        display: none;
+    }
+
+    /* A space heads its folders and notes, which start at its own edge. */
+    .ui-fancytree > li > ul > li > .fancytree-node.type-space {
+        margin-top: 12px;
+        color: var(--custom-color, var(--left-pane-text-color, inherit));
+        font-size: 12px;
+
+        > .fancytree-title {
+            font-weight: 600;
+            opacity: .7;
+        }
+
+        &:not(.has-own-icon):not(.fancytree-selected) > .fancytree-custom-icon {
+            display: none;
+        }
+
+        &:hover > .fancytree-title,
+        &.fancytree-active > .fancytree-title {
+            opacity: 1;
+        }
+
+        + ul {
+            padding-inline-start: 0;
+        }
+
+        /* Without an icon to replace, the arrow follows the title. */
+        &:not(.has-own-icon) > .fancytree-expander {
+            position: static;
+            order: 1;
+        }
+
+        &:not(.has-own-icon) > .fancytree-title {
+            flex: 0 1 auto;
+        }
+
+        > .add-note-button {
+            order: 2;
+            margin-inline-start: auto;
+        }
+    }
+}

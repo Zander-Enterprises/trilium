@@ -1,0 +1,51 @@
+.folder-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.folder-contents {
+    padding: 8px var(--content-margin-inline) 24px;
+    container: folder / inline-size;
+
+    .folder-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 40px;
+    }
+
+    .folder-count,
+    .folder-type {
+        color: var(--muted-text-color);
+        font-size: .9em;
+    }
+
+    .folder-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        > li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 40px;
+            border-top: 1px solid var(--main-border-color);
+        }
+    }
+
+    .folder-note {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    @container folder (max-width: 360px) {
+        .folder-type {
+            display: none;
+        }
+    }
+}

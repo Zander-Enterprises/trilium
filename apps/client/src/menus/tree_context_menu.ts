@@ -5,8 +5,8 @@ import type { SelectMenuItemEventListener } from "../components/events.js";
 import type FAttachment from "../entities/fattachment.js";
 import type FBranch from "../entities/fbranch.js";
 import type FNote from "../entities/fnote.js";
+import { archiveNotes, canArchive, isInArchive, restoreNotes } from "../services/archive.js";
 import attributes from "../services/attributes.js";
-import { executeBulkActions } from "../services/bulk_action.js";
 import clipboard from "../services/clipboard.js";
 import { copyNoteLinkWithToast, copyTextWithToast } from "../services/clipboard_ext.js";
 import dialogService from "../services/dialog.js";
@@ -14,8 +14,9 @@ import froca from "../services/froca.js";
 import { t } from "../services/i18n.js";
 import noteCreateService from "../services/note_create.js";
 import { notePresetOptions } from "../services/note_presets.js";
-import noteTypesService from "../services/note_types.js";
+import noteTypesService, { canBecomeFolder, convertToFolders } from "../services/note_types.js";
 import server from "../services/server.js";
+import { canBecomeSpace, convertToSpaces, createSpace } from "../services/spaces.js";
 import toastService from "../services/toast.js";
 import treeService from "../services/tree.js";
 import utils from "../services/utils.js";
@@ -117,7 +118,9 @@ export async function buildTreeContextMenuItems(ctx: TreeContextMenuContext): Pr
     const parentNote = isNotRoot ? await froca.getNote(branch.parentNoteId) : null;
 
     const isArchived = selectedNotes.every((n) => n.isArchived);
-    const canToggleArchived = !selectedNotes.some((n) => n.isArchived !== isArchived);
+    // A note below an archived one comes back with that one.
+    const canToggleArchived = selectedNotes.every((n) => canArchive(n)
+        && (isArchived ? isInArchive(n) : !n.isArchived));
 
     // Single-note actions are disabled when more than one note is selected.
     const noSelectedNotes = resolved.selectedOrActiveNoteIds.length <= 1;
@@ -248,6 +251,14 @@ export async function buildTreeContextMenuItems(ctx: TreeContextMenuContext): Pr
             enabled: notSearch && noSelectedNotes && notOptionsOrHelp && !hasSubtreeHidden && !isSpotlighted
         },
 
+        // Spaces go only to the top level.
+        ...(isNotRoot && note.type !== "space" ? [] : [ {
+            title: t("space.new"),
+            uiIcon: "bx bx-planet",
+            enabled: noSelectedNotes,
+            handler: () => void createSpace()
+        } ]),
+
         { kind: "separator" },
 
         {
@@ -269,33 +280,22 @@ export async function buildTreeContextMenuItems(ctx: TreeContextMenuContext): Pr
             items: getDuplicateItems(selectedNotes)
         },
 
+        ...(selectedNotes.length > 0 && selectedNotes.every(canBecomeFolder) ? [ {
+            title: t("tree-context-menu.convert-to-folder"),
+            uiIcon: "bx bx-folder",
+            handler: () => void convertToFolders(selectedNotes)
+        } ] : []),
+        ...(selectedNotes.length > 0 && selectedNotes.every(canBecomeSpace) ? [ {
+            title: t("tree-context-menu.convert-to-space"),
+            uiIcon: "bx bx-planet",
+            handler: () => void convertToSpaces(selectedNotes)
+        } ] : []),
+
         {
             title: !isArchived ? t("tree-context-menu.archive") : t("tree-context-menu.unarchive"),
             uiIcon: !isArchived ? "bx bx-archive" : "bx bx-archive-out",
             enabled: canToggleArchived,
-            handler: () => {
-                if (!selectedNotes.length) return;
-
-                if (selectedNotes.length == 1) {
-                    const n = selectedNotes[0];
-                    if (!isArchived) {
-                        attributes.addLabel(n.noteId, "archived");
-                    } else {
-                        attributes.removeOwnedLabelByName(n, "archived");
-                    }
-                } else {
-                    const noteIds = selectedNotes.map((n) => n.noteId);
-                    if (!isArchived) {
-                        executeBulkActions(noteIds, [{
-                            name: "addLabel", labelName: "archived"
-                        }]);
-                    } else {
-                        executeBulkActions(noteIds, [{
-                            name: "deleteLabel", labelName: "archived"
-                        }]);
-                    }
-                }
-            }
+            handler: () => void (isArchived ? restoreNotes(selectedNotes) : archiveNotes(selectedNotes))
         },
 
         // Runs what the note's own state calls for; the submenu keeps both, for a subtree that is

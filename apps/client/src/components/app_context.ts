@@ -225,7 +225,7 @@ export type CommandMappings = {
     duplicateNote: ContextMenuCommandData;
     expandSubtree: ContextMenuCommandData;
     collapseSubtree: ContextMenuCommandData;
-    toggleArchivedNotes: CommandData;
+    showArchive: CommandData;
     sortChildNotes: ContextMenuCommandData;
     copyNoteLink: ContextMenuCommandData;
     copyNotePathToClipboard: ContextMenuCommandData;

@@ -162,7 +162,7 @@ describe("attachmentIcon", () => {
         for (const [ type, mime ] of [ [ "file", "application/pdf" ], [ "file", "video/mp4" ], [ "image", "image/gif" ] ] as const) {
             expect(attachmentIcon(type, mime), mime).toBe(getNoteIcon({
                 noteId: "abc123", type, mime, iconClass: undefined, workspaceIconClass: undefined,
-                isFolder: () => false, getLabelValue: () => null
+                getLabelValue: () => null
             }));
         }
     });

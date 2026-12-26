@@ -14,6 +14,7 @@
     "@triliumnext/commons": "workspace:*"
   },
   "devDependencies": {
+    "@embedpdf/pdfium": "2.15.1",
     "@types/yauzl": "3.4.0",
     "pdfjs-dist": "6.5.438",
     "yauzl": "3.4.0"

@@ -4,8 +4,6 @@ import type { CommandNames } from "../../components/app_context";
 import FNote from "../../entities/fnote";
 import type { MenuItem } from "../../menus/context_menu";
 import date_notes from "../../services/date_notes";
-import { t } from "../../services/i18n";
-import toast from "../../services/toast";
 import { isMobile } from "../../services/utils";
 import type BasicWidget from "../basic_widget";
 import LazyQuickSearch from "../LazyQuickSearch";
@@ -18,6 +16,7 @@ import {
     LaunchBarActionButton, LaunchBarContext, launcherContextMenuHandler, LauncherNoteProps,
     showLauncherContextMenu, useLauncherIconAndTitle
 } from "./launch_bar_widgets";
+import { executeLauncherScript, getLauncherTarget } from "./launch_launcher";
 
 export function CommandButton({ launcherNote }: LauncherNoteProps) {
     const { icon, title } = useLauncherIconAndTitle(launcherNote);
@@ -75,14 +74,7 @@ export function NoteLauncher({ launcherNote, ...restProps }: { launcherNote: FNo
     return (
         <CustomNoteLauncher
             launcherNote={launcherNote}
-            getTargetNoteId={(launcherNote) => {
-                const targetNoteId = launcherNote.getRelationValue("target");
-                if (!targetNoteId) {
-                    toast.showError(t("note_launcher.this_launcher_doesnt_define_target_note"));
-                    return null;
-                }
-                return targetNoteId;
-            }}
+            getTargetNoteId={getLauncherTarget}
             getHoistedNoteId={launcherNote => launcherNote.getRelationValue("hoistedNote")}
             {...restProps}
         />
@@ -92,16 +84,7 @@ export function NoteLauncher({ launcherNote, ...restProps }: { launcherNote: FNo
 export function ScriptLauncher({ launcherNote }: LauncherNoteProps) {
     const { icon, title } = useLauncherIconAndTitle(launcherNote);
 
-    const launch = useCallback(async () => {
-        if (launcherNote.isLabelTruthy("scriptInLauncherContent")) {
-            await launcherNote.executeScript();
-        } else {
-            const script = await launcherNote.getRelationTarget("script");
-            if (script) {
-                await script.executeScript();
-            }
-        }
-    }, [ launcherNote ]);
+    const launch = useCallback(() => executeLauncherScript(launcherNote), [ launcherNote ]);
 
     // Keyboard shortcut.
     const [ shortcut ] = useNoteLabel(launcherNote, "keyboardShortcut");

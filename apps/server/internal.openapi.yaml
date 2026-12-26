@@ -5498,6 +5498,8 @@ components:
         - search
         - relationMap
         - book
+        - folder
+        - space
         - noteMap
         - mermaid
         - canvas

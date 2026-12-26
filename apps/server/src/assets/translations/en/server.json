@@ -10,7 +10,7 @@
     "collapse-tree": "Collapses the complete note tree",
     "collapse-subtree": "Collapses subtree of current note",
     "sort-child-notes": "Sort child notes",
-    "toggle-archived-notes": "Show/hide archived notes in the note tree",
+    "show-archive": "Open the \"Archive\" page",
     "creating-and-moving-notes": "Creating and moving notes",
     "create-note-after": "Create note after active note",
     "create-note-into": "Create note as child of active note",
@@ -96,7 +96,7 @@
     "collapse-tree": "Collapse Tree",
     "collapse-subtree": "Collapse Subtree",
     "sort-child-notes": "Sort Child Notes",
-    "toggle-archived-notes": "Toggle Archived Notes Visibility",
+    "show-archive": "Show Archive",
     "create-note-after": "Create Note After",
     "create-note-into": "Create Note Into",
     "create-note-into-inbox": "Create Note Into Inbox",
@@ -351,6 +351,7 @@
     "notifications-title": "Notifications",
     "resources-folder-title": "Resources",
     "notification-sound-title": "Notification Sound",
+    "archive-title": "Archive",
     "reminder-list-title": "Reminders"
   },
   "notes": {
@@ -770,5 +771,8 @@
     "fault-unreadable": "A reminder of this note could not be read",
     "fault-unsupported": "The recurrence of a reminder of this note is not supported yet",
     "more-due": "More reminders are due"
+  },
+  "space": {
+    "top-level-only": "A space stays at the top level of the note tree."
   }
 }

@@ -64,7 +64,7 @@ describe("BreadcrumbSeparator", () => {
         act(() => {
             container = renderInto(
                 <BreadcrumbSeparator
-                    notePath={`root/${noteId}`} noteContext={undefined} hideArchivedNotes={false}
+                    notePath={`root/${noteId}`} noteContext={undefined}
                 />
             );
         });
@@ -84,14 +84,15 @@ describe("BreadcrumbSeparator", () => {
         expect(hasFilterInput("leaf")).toBe(false);
     });
 
-    it("keeps the lock of a protected match and the dimming of an archived one", async () => {
+    it("keeps the lock of a protected match and leaves out an archived one", async () => {
         vi.spyOn(protectedSessionHolder, "isProtectedSessionAvailable").mockReturnValue(true);
         buildNote({
             id: "vault",
             title: "Vault",
             children: [
                 { id: "plans", title: "Plans" },
-                { id: "plays", title: "Plays", "#archived": "" }
+                { id: "plays", title: "Plays" },
+                { id: "plate", title: "Plate", "#archived": "" }
             ]
         });
         const plans = froca.getNoteFromCache("plans");
@@ -102,7 +103,7 @@ describe("BreadcrumbSeparator", () => {
         act(() => {
             container = renderInto(
                 <BreadcrumbSeparator
-                    notePath="root/vault" noteContext={undefined} hideArchivedNotes={false}
+                    notePath="root/vault" noteContext={undefined}
                 />
             );
         });
@@ -126,7 +127,6 @@ describe("BreadcrumbSeparator", () => {
         });
         const lock = ".tn-menu-filter-title .protected-icon.bx-lock-alt";
         expect(matches.map((row) => !!row.querySelector(lock))).toEqual([ true, false ]);
-        expect(matches.map((row) => row.classList.contains("archived"))).toEqual([ false, true ]);
         vi.restoreAllMocks();
     });
 });
@@ -145,12 +145,11 @@ describe("buildChildNoteItems", () => {
         const noteContext = { setNote } as unknown as NoteContext;
         const items = buildChildNoteItems(children(), {
             notePath: "root/parent", activeNotePath: "root/parent/rnd",
-            noteContext, hideArchivedNotes: false
+            noteContext
         });
         expect(titles(items)).toEqual([
-            "<strong>R&amp;D</strong>", "Old", "separator", "breadcrumb.create_new_note"
+            "<strong>R&amp;D</strong>", "separator", "breadcrumb.create_new_note"
         ]);
-        expect(items[1]).toMatchObject({ className: "archived" });
 
         const first = items[0] as MenuCommandItem<unknown>;
         first.handler?.(first, new MouseEvent("click"));
@@ -161,7 +160,7 @@ describe("buildChildNoteItems", () => {
         vi.spyOn(protectedSessionHolder, "isProtectedSessionAvailable").mockReturnValue(true);
         const secret = buildNote({ id: "secret", title: "Secret" });
         secret.isProtected = true;
-        const props = { notePath: "root/parent", noteContext: undefined, hideArchivedNotes: false };
+        const props = { notePath: "root/parent", noteContext: undefined };
         const items = buildChildNoteItems([ secret, ...children().slice(1, 2) ], props);
         expect(items.slice(0, 2)).toEqual([
             expect.objectContaining({
@@ -177,7 +176,7 @@ describe("buildChildNoteItems", () => {
         const parent = buildNote({ id: "lockedParent", title: "Locked" });
         parent.isProtected = true;
         for (const [ notePath, isProtected ] of [ [ "root/lockedParent", true ], [ "root/parent", false ] ] as const) {
-            const items = buildChildNoteItems([], { notePath, noteContext: undefined, hideArchivedNotes: false });
+            const items = buildChildNoteItems([], { notePath, noteContext: undefined });
             const create = items.at(-1) as MenuCommandItem<unknown>;
             expect(create.title).toBe("breadcrumb.create_new_note");
             create.handler?.(create, new MouseEvent("click"));
@@ -186,8 +185,8 @@ describe("buildChildNoteItems", () => {
         vi.restoreAllMocks();
     });
 
-    it("leaves out hidden archived notes, and the separator once no child is left", () => {
-        const props = { notePath: "root/parent", noteContext: undefined, hideArchivedNotes: true };
+    it("leaves out archived notes, and the separator once no child is left", () => {
+        const props = { notePath: "root/parent", noteContext: undefined };
         expect(titles(buildChildNoteItems(children(), props)))
             .toEqual([ "R&amp;D", "separator", "breadcrumb.create_new_note" ]);
         expect(titles(buildChildNoteItems(children().slice(2), props)))

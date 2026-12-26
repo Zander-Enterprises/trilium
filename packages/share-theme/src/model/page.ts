@@ -236,7 +236,7 @@ function readLabel(note: ShareNote, name: string) {
     return note.getLabelValue(name)?.trim() || null;
 }
 
-const CHILD_LIST_NOTE_TYPES = [ "book", "text", "code" ];
+const CHILD_LIST_NOTE_TYPES = [ "book", "folder", "space", "text", "code" ];
 
 /** The most children of a child its card lists, as many as the app's card does. */
 const CHILD_PREVIEW_LENGTH = 10;

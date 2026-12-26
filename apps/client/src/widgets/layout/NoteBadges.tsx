@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "preact/hooks";
 
 import type { SaveState } from "../../components/note_context";
 import FNote from "../../entities/fnote";
+import { findArchivedOnPath, restoreNotes } from "../../services/archive";
 import attributes from "../../services/attributes";
 import branches from "../../services/branches";
 import { copyTextWithToast } from "../../services/clipboard_ext";
@@ -36,6 +37,7 @@ export default function NoteBadges() {
     return (
         <div className="note-badges">
             <SaveStatusBadge />
+            <ArchivedBadge />
             <ReadOnlyBadge />
             <OfficePreviewBadge />
             <ShareBadge />
@@ -45,6 +47,32 @@ export default function NoteBadges() {
             <TemplateBadge />
             <ActiveContentBadges />
         </div>
+    );
+}
+
+/** Tells that the open note, or one above it, is in the Archive. A click restores the open note. */
+export function ArchivedBadge() {
+    const { note, notePath } = useNoteContext();
+    const [ archivedNote, setArchivedNote ] = useState<FNote | null>(null);
+    useEffect(() => setArchivedNote(findArchivedOnPath(notePath)), [ notePath ]);
+    useTriliumEvent("entitiesReloaded", ({ loadResults }) => {
+        if (loadResults.getAttributeRows().some(({ name }) => name === "archived")) {
+            setArchivedNote(findArchivedOnPath(notePath));
+        }
+    });
+    if (!note || !archivedNote) return;
+
+    const isOpen = archivedNote.noteId === note.noteId;
+    return (
+        <Badge
+            className="archived-badge"
+            icon="bx bx-archive"
+            text={t("breadcrumb_badges.archived")}
+            tooltip={isOpen
+                ? t("breadcrumb_badges.archived_description")
+                : t("breadcrumb_badges.archived_parent_description", { title: archivedNote.title })}
+            onClick={isOpen ? () => void restoreNotes([ note ]) : undefined}
+        />
     );
 }
 

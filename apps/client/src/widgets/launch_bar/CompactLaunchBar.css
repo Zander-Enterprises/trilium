@@ -1,0 +1,52 @@
+.desktop-layout #launcher-pane.compact {
+    --launcher-pane-size: 32px;
+    --launcher-pane-icon-size: 18px;
+    --launcher-pane-button-margin: 1px;
+    --launcher-pane-button-gap: 0;
+    --launcher-pane-background-color: transparent;
+
+    height: auto !important;
+    align-items: center;
+    padding: 6px 8px 0;
+    border: 0;
+
+    .compact-launch-bar-spacer {
+        flex: 1;
+        align-self: stretch;
+    }
+
+    .launcher-button,
+    .global-menu {
+        width: 30px !important;
+        height: 30px !important;
+        margin: 0 1px;
+    }
+
+    .launcher-button {
+        font-size: 18px !important;
+        border-radius: 6px;
+    }
+
+    .global-menu-button {
+        padding: 4px;
+        border-radius: 6px;
+    }
+
+    .record-meeting-launcher .ext-badge {
+        padding-inline: 2px;
+        font-size: 8px;
+    }
+}
+
+body.layout-compact #horizontal-main-container {
+    --launcher-pane-vert-size: 0px;
+}
+
+/* The row moves the window, as the tab bar does. */
+body.layout-compact #launcher-pane.compact {
+    -webkit-app-region: drag;
+
+    > :not(.compact-launch-bar-spacer) {
+        -webkit-app-region: no-drag;
+    }
+}

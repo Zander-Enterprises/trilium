@@ -234,6 +234,8 @@ function setBodyAttributes() {
         device,
         `heading-style-${headingStyle}`,
         `layout-${layoutOrientation}`,
+        // The compact layout is a variant of the vertical one, and takes its styles.
+        layoutOrientation === "compact" && "layout-vertical",
         `platform-${platform}`,
         isElectron && "electron",
         hasNativeTitleBar && "native-titlebar",

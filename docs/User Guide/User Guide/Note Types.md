@@ -10,6 +10,8 @@ To create a new note of a different type, head to the <a class="reference-link"
 *   _Insert note after_, to put the new note underneath the one selected.
 *   _Insert child note_, to insert the note as a child of the selected note.
 
+A <a class="reference-link" href="Note%20Types/Folder.md">Folder</a> is at the top of the menu, and _PDF_ creates a <a class="reference-link" href="Note%20Types/File/PDFs.md">PDF</a> with one blank page.
+
 The note types created less often, <a class="reference-link" href="Note%20Types/Saved%20Search.md">Saved Search</a>, <a class="reference-link" href="Note%20Types/Render%20Note.md">Render Note</a>, <a class="reference-link" href="Note%20Types/Web%20View.md">Web View</a> and <a class="reference-link" href="Note%20Types/Note%20Map.md">Note Map</a>, are in the _More_ submenu.
 
 ![](Note%20Types_image.png)
@@ -35,6 +37,8 @@ The following note types are supported by Trilium:
 | Note Type | Description |
 | --- | --- |
 | <a class="reference-link" href="Note%20Types/Text.md">Text</a> | The default note type, which allows for rich text formatting, images, admonitions and right-to-left support. |
+| <a class="reference-link" href="Note%20Types/Folder.md">Folder</a> | Holds other notes and has no text of its own. |
+| <a class="reference-link" href="Note%20Types/Space.md">Space</a> | A section of the note tree that holds folders and notes, such as _Work_ and _Home_. |
 | <a class="reference-link" href="Note%20Types/Code.md">Code</a> | Uses a mono-space font and can be used to store larger chunks of code or plain text than a text note, and has better syntax highlighting. |
 | <a class="reference-link" href="Note%20Types/Saved%20Search.md">Saved Search</a> | Stores the information about a search (the search text, criteria, etc.) for later use. Can be used for quick filtering of a large amount of notes, for example. The search can easily be triggered. |
 | <a class="reference-link" href="Note%20Types/Relation%20Map.md">Relation Map</a> | Allows easy creation of notes and relations between them. Can be used for mainly relational data such as a family tree. |
