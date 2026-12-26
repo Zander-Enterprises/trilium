@@ -1,4 +1,5 @@
 import {
+    DEFAULT_THEME,
     DEFAULT_TRANSCRIPTION_MODEL,
     type EntityChange,
     type KeyboardShortcutWithRequiredActionName,
@@ -82,7 +83,7 @@ export async function initNotSyncedOptions(initialized: boolean, opts: NotSynced
     createNotSyncedOption("lastSyncedPull", "0");
     createNotSyncedOption("lastSyncedPush", "0");
 
-    createNotSyncedOption("theme", "next");
+    createNotSyncedOption("theme", DEFAULT_THEME);
 
     createNotSyncedOption("syncServerHost", opts.syncServerHost || "");
     createNotSyncedOption("syncServerTimeout", "120"); // 120 seconds (2 minutes)
@@ -395,7 +396,7 @@ const defaultOptions: DefaultOption[] = [
     { name: "clipboardImageEmbedEnabled", value: "true", isSynced: true },
 
     // HTML import configuration
-    { name: "layoutOrientation", value: "vertical", isSynced: false },
+    { name: "layoutOrientation", value: "compact", isSynced: false },
     { name: "noteTitleStyle", value: "large", isSynced: false },
     { name: "backgroundEffects", value: "true", isSynced: false },
     {
@@ -515,7 +516,7 @@ const DEVICE_OPTIONS: Record<string, PlantedOptionValue> = {
     lastDailyBackupDate: () => dateUtils.utcNowDateTime(),
     lastWeeklyBackupDate: () => dateUtils.utcNowDateTime(),
     lastMonthlyBackupDate: () => dateUtils.utcNowDateTime(),
-    theme: () => "next",
+    theme: () => DEFAULT_THEME,
     syncServerHost: () => "",
     syncServerTimeout: () => "120",
     syncProxy: () => "",

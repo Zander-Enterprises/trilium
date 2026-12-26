@@ -12,6 +12,9 @@ export const MONOCHROME_THEMES: readonly MonochromeTheme[] = [
     { id: "mono-black", base: "next-dark", scheme: "dark", icon: "bx bxs-circle" }
 ];
 
+/** The `theme` option of a new database. */
+export const DEFAULT_THEME = "mono-black";
+
 export function getMonochromeTheme(theme: string | null | undefined): MonochromeTheme | undefined {
     return MONOCHROME_THEMES.find(({ id }) => id === theme);
 }

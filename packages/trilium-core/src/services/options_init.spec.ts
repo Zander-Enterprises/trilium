@@ -342,7 +342,7 @@ describe("the start step", () => {
 
         const values = Object.fromEntries(planted.map(([ name ]) => [ name, stored(name).value ]));
         expect(values).toMatchObject({
-            initialized: "true", lastSyncedPush: "0", theme: "next", syncServerTimeout: "120",
+            initialized: "true", lastSyncedPush: "0", theme: "mono-black", syncServerTimeout: "120",
             syncProxy: "", syncServerTimeoutTimeScale: "60", dailyBackupEnabled: "true"
         });
         expect(JSON.parse(values.openNoteContexts)).toEqual([ { notePath: "root", active: true } ]);
