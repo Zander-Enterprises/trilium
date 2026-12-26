@@ -21,8 +21,9 @@ vi.mock("./experimental_features.js", () => ({
 }));
 
 import { isExperimentalFeatureEnabled } from "./experimental_features.js";
+import toast from "./toast.js";
 import noteTypesService, {
-    currentNoteTypeOption, findNoteTypeMapping, isCurrentNoteType, NOTE_TYPES, type NoteTypeOption,
+    convertToFolders, currentNoteTypeOption, findNoteTypeMapping, isCurrentNoteType, NOTE_TYPES, type NoteTypeOption,
     noteTypeOptionGroupTitle, noteTypeOptionIcon,
     selectableNoteTypes
 } from "./note_types";
@@ -172,7 +173,7 @@ describe("getBlankNoteTypes (via getNoteTypeItems)", () => {
         const restore = withTemplatesRoot([]);
         try {
             const items = await noteTypesService.getNoteTypeItems("note-types-command" as never);
-            const cmdItems: any[] = items.filter((i: any) => i.type);
+            const cmdItems: any[] = items.filter((i: any) => i.type && !i.notePreset);
 
             const types = cmdItems.map((i: any) => i.type);
             // reserved types are removed
@@ -495,7 +496,7 @@ describe("new template badges", () => {
 
             // Neither the top level nor More offers them a second time.
             const more = menu.find((i) => i.title === "note_types.more");
-            expect([ ...menu, ...more.items ].some((i) => i.notePreset)).toBe(false);
+            expect([ ...menu, ...more.items ].filter((i) => i.notePreset).map(key)).toEqual([ "pdf" ]);
             expect(more.items.map(key).slice(-2)).toEqual([ "separator", "tpl-code-snippet" ]);
         } finally {
             options.set("codeNotesMimeTypes", original);
@@ -513,7 +514,9 @@ describe("new template badges", () => {
             const data = await noteTypesService.loadNoteTypeData();
             const menu: any[] = noteTypesService.buildNoteTypeItems(data, "insertChildNote" as never);
             expect(menu.map(key)).toEqual([
-                "text", "markdown", "code", "spreadsheet", "llmChat",
+                "folder",
+                "separator",
+                "text", "markdown", "code", "spreadsheet", "llmChat", "file",
                 "separator",
                 "canvas", "handwriting", "mermaid", "mindMap", "relationMap",
                 "separator",
@@ -530,7 +533,7 @@ describe("new template badges", () => {
             // Without AI, the chat is left out of its group.
             llmFlag.mockReturnValue(false);
             const withoutAi = noteTypesService.buildNoteTypeItems(data, "insertChildNote" as never).map(key);
-            expect(withoutAi.slice(0, 5)).toEqual([ "text", "markdown", "code", "spreadsheet", "separator" ]);
+            expect(withoutAi.slice(2, 8)).toEqual([ "text", "markdown", "code", "spreadsheet", "file", "separator" ]);
 
         } finally {
             restore();
@@ -805,11 +808,27 @@ describe("getTemplateItems and menu groups", () => {
             const items: any[] = noteTypesService.buildNoteTypeItems({
                 builtInTemplateNotes: [], userTemplateNotes: [], newTemplates: new Set()
             });
-            // The first group, the empty second one, then straight on to "More".
-            expect(items.filter((i) => i.kind === "separator")).toHaveLength(1);
+            // The folder, the documents, the empty drawings group, then straight on to "More".
+            expect(items.filter((i) => i.kind === "separator")).toHaveLength(2);
             expect(items.some((i) => i.type === "canvas")).toBe(false);
         } finally {
             NOTE_TYPES.splice(0, NOTE_TYPES.length, ...original);
         }
+    });
+});
+
+describe("convertToFolders", () => {
+    it("turns empty notes into folders and keeps the ones with text of their own", async () => {
+        const put = vi.spyOn(server, "put").mockResolvedValue(undefined);
+        const show = vi.spyOn(toast, "showMessage").mockReturnValue(undefined);
+        const empty = buildNote({ title: "Empty", content: "<p>&nbsp;</p>" });
+        const written = buildNote({ title: "Written", content: "<p>Hello</p>" });
+        const pictured = buildNote({ title: "Pictured", content: '<p><img src="a.png"></p>' });
+        const collection = buildNote({ title: "Collection", type: "book" });
+
+        await convertToFolders([ empty, written, pictured, collection ]);
+        expect(put.mock.calls).toEqual([ empty, collection ].map(({ noteId }) =>
+            [ `notes/${noteId}/type`, { type: "folder", mime: "" } ]));
+        expect(show).toHaveBeenCalledOnce();
     });
 });

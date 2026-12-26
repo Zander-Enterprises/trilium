@@ -78,6 +78,16 @@ export const TYPE_MAPPINGS: Record<ExtendedNoteType, NoteTypeMapping> = {
         hasEndMargin: true,
         printable: true,
     },
+    folder: {
+        view: () => import("./type_widgets/Folder"),
+        className: "note-detail-folder",
+        hasEndMargin: true
+    },
+    space: {
+        view: () => import("./type_widgets/Folder"),
+        className: "note-detail-folder",
+        hasEndMargin: true
+    },
     contentWidget: {
         view: () => import("./type_widgets/ContentWidget"),
         className: "note-detail-content-widget",

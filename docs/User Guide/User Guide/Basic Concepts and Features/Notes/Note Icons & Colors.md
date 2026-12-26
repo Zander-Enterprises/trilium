@@ -10,7 +10,7 @@ While editing a note, click on the icon next to the title to bring up a chooser 
 Icons can be inherited through the use of <a class="reference-link" href="../../Advanced%20Usage/Templates.md">Templates</a>, or <a class="reference-link" href="../../Advanced%20Usage/Attributes/Attribute%20Inheritance.md">Attribute Inheritance</a>.
 
 > [!NOTE]
-> At the technical level, they are set by the `iconClass` attribute which adds a CSS class to the note. For example `#iconClass="bx bx-calendar"` will show a calendar instead of the default page or folder icon. Looking up and remembering the CSS class names is not necessary.
+> At the technical level, they are set by the `iconClass` attribute which adds a CSS class to the note. For example `#iconClass="bx bx-calendar"` will show a calendar instead of the default icon of the note type. Looking up and remembering the CSS class names is not necessary.
 
 ## Colors
 

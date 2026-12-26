@@ -920,6 +920,25 @@ describe("Search", () => {
         expect(becca.notes[searchResults[0].noteId].title).toEqual("Slovakia");
     });
 
+    it("leaves out what is only inside an archived note, unless the search looks inside it", () => {
+        // The label of the Archive is not inheritable, so the notes below do not carry it.
+        const shelved = note("Shelved").label("archived");
+        const inside = note("Post inside");
+        const both = note("Post in both");
+        const deeper = note("Post deeper");
+        rootNote.child(shelved.child(inside.child(deeper)).child(both))
+            .child(note("Active").child(both));
+
+        const find = (params: ConstructorParameters<typeof SearchContext>[0]) =>
+            searchService.findResultsWithQuery("post", new SearchContext(params))
+                .map(({ noteId }) => becca.notes[noteId].title).sort();
+        expect(find({ includeArchivedNotes: false })).toEqual([ "Post in both" ]);
+        expect(find({ includeArchivedNotes: true }))
+            .toEqual([ "Post deeper", "Post in both", "Post inside" ]);
+        expect(find({ includeArchivedNotes: false, ancestorNoteId: shelved.note.noteId }))
+            .toEqual([ "Post deeper", "Post in both", "Post inside" ]);
+    });
+
     it("test that fulltext does not match archived notes", () => {
         const italy = note("Italy").label("capital", "Rome");
         const slovakia = note("Slovakia").label("capital", "Bratislava");

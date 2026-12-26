@@ -26,7 +26,7 @@ export default function ProtectedSessionStatusWidget({ launcherNote }: LauncherN
     )
 }
 
-function useProtectedSessionAvailable() {
+export function useProtectedSessionAvailable() {
     const [ protectedSessionAvailable, setProtectedSessionAvailable ] = useState(protected_session_holder.isProtectedSessionAvailable());
     useTriliumEvent("protectedSessionStarted", () => {
         setProtectedSessionAvailable(protected_session_holder.isProtectedSessionAvailable());

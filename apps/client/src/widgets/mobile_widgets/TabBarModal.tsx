@@ -16,7 +16,6 @@ import { isTreeStacked } from "../../services/utils";
 import { ICON_MAPPINGS } from "../collections/interface";
 import ActionButton from "../react/ActionButton";
 import { useNote, useNoteColorClass, useNoteIcon, useNoteLabelBoolean } from "../react/hooks/note";
-import { useTriliumOptionBool } from "../react/hooks/options";
 import { useActiveNoteContext, useNoteTitle } from "../react/hooks/tree";
 import Icon from "../react/Icon";
 import { useLazyModule } from "../react/LazyComponent";
@@ -175,7 +174,7 @@ function TreeTabContent({ noteContext, tree }: { noteContext: NoteContext, tree:
     const icon = useNoteIcon(columnNote);
     const colorClass = useNoteColorClass(columnNote);
     const title = useNoteTitle(columnNoteId, columnParentId);
-    const [ hideArchived ] = useTriliumOptionBool("hideArchivedNotes_main");
+    const hideArchived = !columnNote?.isArchived;
     const [ isSubtreeHidden ] = useNoteLabelBoolean(columnNote, "subtreeHidden");
     const spotlightedNoteId = getSpotlightedNoteId(columnPath, tree.notePath);
     const rows = useNavigatorChildren(columnNote, hideArchived, true, isSubtreeHidden, spotlightedNoteId).slice(0, MAX_TREE_PREVIEW_ROWS);

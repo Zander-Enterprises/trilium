@@ -208,7 +208,7 @@ function LazyLauncherDropTarget(props: ComponentProps<typeof LauncherDropTarget>
  * is off. A recording outlives the switch, so the button also loads while the main process reports
  * one, and stays mounted after the switch turns off, to show its stop button.
  */
-function LazyRecordMeetingButton({ launcherNote }: { launcherNote: FNote }) {
+export function LazyRecordMeetingButton({ launcherNote }: { launcherNote: FNote }) {
     const [ isEnabled ] = useTriliumOptionBool("transcriptionEnabled");
     const [ isRecording, setRecording ] = useState(false);
     const wasShown = useRef(false);

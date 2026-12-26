@@ -23,7 +23,6 @@ import { FormListItem } from "../react/FormList";
 import {
     useChildNotes, useNote, useNoteColorClass, useNoteIcon, useNoteLabel, useNoteLabelBoolean
 } from "../react/hooks/note";
-import { useTriliumOptionBool } from "../react/hooks/options";
 import { useActiveNoteContext, useNoteTitle } from "../react/hooks/tree";
 import { useStaticTooltip } from "../react/hooks/tooltip";
 import Icon from "../react/Icon";
@@ -37,8 +36,7 @@ const FINAL_ITEMS = 3;
 export default function Breadcrumb() {
     const { notePath, notePaths, noteContext } = useNotePaths();
     const parentComponent = useContext(ParentComponent);
-    const [ hideArchivedNotes ] = useTriliumOptionBool("hideArchivedNotes_main");
-    const separatorProps: Omit<BreadcrumbSeparatorProps, "notePath" | "activeNotePath"> = { noteContext, hideArchivedNotes };
+    const separatorProps: Omit<BreadcrumbSeparatorProps, "notePath" | "activeNotePath"> = { noteContext };
 
     return (
         <div className="breadcrumb">
@@ -184,7 +182,6 @@ interface BreadcrumbSeparatorProps {
     notePath: string | undefined,
     activeNotePath?: string,
     noteContext: NoteContext | undefined,
-    hideArchivedNotes: boolean;
 }
 
 export function BreadcrumbSeparator(props: BreadcrumbSeparatorProps) {
@@ -221,11 +218,11 @@ function BreadcrumbSeparatorDropdownContent(props: BreadcrumbSeparatorProps) {
 
 /** The rows of a separator's menu: the children of the note before it, then "Create new note". */
 export function buildChildNoteItems(childNotes: FNote[], props: BreadcrumbSeparatorProps) {
-    const { notePath, activeNotePath, noteContext, hideArchivedNotes } = props;
+    const { notePath, activeNotePath, noteContext } = props;
     const items: MenuItem<unknown>[] = [];
     for (const note of childNotes) {
         if (note.noteId === "_hidden") continue;
-        if (hideArchivedNotes && note.isArchived) continue;
+        if (note.isArchived) continue;
 
         const childNotePath = `${notePath}/${note.noteId}`;
         const title = noteTitleTextHtml(note);
@@ -234,7 +231,6 @@ export function buildChildNoteItems(childNotes: FNote[], props: BreadcrumbSepara
             titleIcon: note.isProtected ? PROTECTED_ICON : undefined,
             uiIcon: note.getIcon(),
             iconColorClass: note.getColorClass(),
-            className: note.isArchived ? "archived" : undefined,
             handler: () => noteContext?.setNote(childNotePath)
         });
     }

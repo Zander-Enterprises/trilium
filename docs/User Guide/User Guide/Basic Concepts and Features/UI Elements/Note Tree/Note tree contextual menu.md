@@ -68,9 +68,16 @@ The rest of the menu lists its options one per row:
         *   _This note only_ copies the note with its content and attributes, but without any of its child notes. Links and relations to the original children keep pointing at them.
     *   This process is different from <a class="reference-link" href="../../Notes/Cloning%20Notes.md">Cloning Notes</a> since the duplicated note can be edited independently from the original.
     *   An alternative to this, if done regularly, would be <a class="reference-link" href="../../../Advanced%20Usage/Templates.md">Templates</a>.
-*   **Archive/Unarchive**
-    *   Marks a note as [archived](../../Notes/Archived%20Notes.md).
-    *   If the note is already archived, it will be unarchived instead.
+*   **Convert to folder**
+    *   Turns the selected notes into <a class="reference-link" href="../../../Note%20Types/Folder.md">Folder</a> notes. A note that has text of its own stays as it is.
+    *   Only offered for text notes, for collections in the grid or list view and for spaces.
+*   **Convert to space**
+    *   Turns the selected notes into a <a class="reference-link" href="../../../Note%20Types/Space.md">Space</a>. Only offered for folders and empty notes at the top level.
+*   **New space**
+    *   Creates a <a class="reference-link" href="../../../Note%20Types/Space.md">Space</a>. Only offered on the root note and on a space.
+*   **Archive/Restore from Archive**
+    *   Moves the note to the [Archive](../../Notes/Archived%20Notes.md), with everything inside it.
+    *   If the note is already archived, it is restored instead.
     *   Multiple notes can be selected as well. However, all the selected notes must be in the same state (archived or not), otherwise the option will be disabled.
 *   **Protect subtree/Unprotect subtree**
     *   On a note that is not protected, _Protect subtree_ marks this note and all of its descendants as protected. On a protected note, the item reads _Unprotect subtree_ and unprotects them instead, after asking for confirmation. Either action asks for the password if no protected session is running. See <a class="reference-link" href="../../Notes/Protected%20Notes.md">Protected Notes</a> for more information.

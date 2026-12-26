@@ -297,8 +297,11 @@ export function useBlobEditorSpacedUpdate({ note, noteType, noteContext, getData
     /** Called after a save with the bytes sent and the answer of the upload, its new `blobId`. */
     dataSaved?: (savedData: Blob, answer: { blobId?: string } | undefined) => void,
     updateInterval?: number;
-    /** If set to true, then the blob is replaced directly without saving a revision before. */
-    replaceWithoutRevision?: boolean;
+    /**
+     * If set to true, then the blob is replaced directly without saving a revision before. A
+     * function decides it for the bytes of each save.
+     */
+    replaceWithoutRevision?: boolean | ((data: Blob) => boolean);
 }) {
     const parentComponent = useContext(ParentComponent);
     const blob = useNoteBlob(note, parentComponent?.componentId, { reportLoadStateTo: noteContext });
@@ -317,8 +320,11 @@ export function useBlobEditorSpacedUpdate({ note, noteType, noteContext, getData
         if (data === undefined || note.type !== noteType || !(note.noteId in froca.notes)) return;
 
         protected_session_holder.touchProtectedSessionIfNecessary(note);
+        const isReplaced = typeof replaceWithoutRevision === "function"
+            ? replaceWithoutRevision(data)
+            : replaceWithoutRevision;
         const answer = await server.upload(
-            `notes/${note.noteId}/file?replace=${replaceWithoutRevision ? "1" : "0"}`,
+            `notes/${note.noteId}/file?replace=${isReplaced ? "1" : "0"}`,
             new File([ data ], note.title, { type: note.mime }), parentComponent?.componentId);
         dataSaved?.(data, answer);
     }, [ note, dataSaved, noteType, parentComponent, replaceWithoutRevision ]);

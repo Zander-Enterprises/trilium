@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "preact/hooks";
 
 import type { SaveState } from "../../components/note_context";
 import FNote from "../../entities/fnote";
+import { findArchivedOnPath, restoreNotes } from "../../services/archive";
 import attributes from "../../services/attributes";
 import branches from "../../services/branches";
 import { copyTextWithToast } from "../../services/clipboard_ext";
@@ -18,6 +19,7 @@ import {
 } from "../../services/share_link";
 import sync from "../../services/sync";
 import { isElectron, isMobileApp, isStandalone } from "../../services/utils";
+import { safeUrlHref } from "../../utils/url";
 import { Badge, BadgeWithDropdown } from "../react/Badge";
 import { FormDropdownDivider, FormListItem } from "../react/FormList";
 import { useTriliumEvent } from "../react/hooks/events";
@@ -36,6 +38,7 @@ export default function NoteBadges() {
     return (
         <div className="note-badges">
             <SaveStatusBadge />
+            <ArchivedBadge />
             <ReadOnlyBadge />
             <OfficePreviewBadge />
             <ShareBadge />
@@ -45,6 +48,32 @@ export default function NoteBadges() {
             <TemplateBadge />
             <ActiveContentBadges />
         </div>
+    );
+}
+
+/** Tells that the open note, or one above it, is in the Archive. A click restores the open note. */
+export function ArchivedBadge() {
+    const { note, notePath } = useNoteContext();
+    const [ archivedNote, setArchivedNote ] = useState<FNote | null>(null);
+    useEffect(() => setArchivedNote(findArchivedOnPath(notePath)), [ notePath ]);
+    useTriliumEvent("entitiesReloaded", ({ loadResults }) => {
+        if (loadResults.getAttributeRows().some(({ name }) => name === "archived")) {
+            setArchivedNote(findArchivedOnPath(notePath));
+        }
+    });
+    if (!note || !archivedNote) return;
+
+    const isOpen = archivedNote.noteId === note.noteId;
+    return (
+        <Badge
+            className="archived-badge"
+            icon="bx bx-archive"
+            text={t("breadcrumb_badges.archived")}
+            tooltip={isOpen
+                ? t("breadcrumb_badges.archived_description")
+                : t("breadcrumb_badges.archived_parent_description", { title: archivedNote.title })}
+            onClick={isOpen ? () => void restoreNotes([ note ]) : undefined}
+        />
     );
 }
 
@@ -204,7 +233,7 @@ export function ClippedNoteBadge() {
             <div className="clipped-note-details">
                 <div className="clipped-note-source">
                     <Icon icon="bx bx-globe" />
-                    <a className="tn-link external" href={url} target="_blank" rel="noopener noreferrer">
+                    <a className="tn-link external" href={safeUrlHref(url)} target="_blank" rel="noopener noreferrer">
                         {safeHostname(url)}
                     </a>
                 </div>

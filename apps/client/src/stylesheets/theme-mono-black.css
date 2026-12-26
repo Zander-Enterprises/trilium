@@ -1,0 +1,23 @@
+@import url(./theme-mono/base.css);
+
+:root {
+    --mono-canvas: #000;
+    --mono-surface: #0a0a0a;
+    --mono-raised: #111;
+    --mono-soft: #1a1a1a;
+    --mono-active: #232323;
+
+    --mono-hairline: #1f1f1f;
+    --mono-edge: #2e2e2e;
+    --mono-edge-strong: #454545;
+    --mono-focus: #787878;
+
+    --mono-text-strong: #fafafa;
+    --mono-text: #ededed;
+    --mono-text-hover: #ccc;
+    --mono-text-muted: #a1a1a1;
+    --mono-text-faint: #8f8f8f;
+
+    /* The RGB channels of the translucent fills behind hovered and selected items. */
+    --mono-ink: 255, 255, 255;
+}

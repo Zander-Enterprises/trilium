@@ -1,13 +1,17 @@
-import type { MenuItem } from "../menus/context_menu.js";
+import type { NoteType } from "@triliumnext/commons";
+import { createBlankPdf, getDefaultPageSize } from "@triliumnext/commons/src/lib/blank_pdf.js";
+
+import type { MenuCommandItem, MenuItem } from "../menus/context_menu.js";
 import type { TreeCommandNames } from "../menus/tree_context_menu.js";
-import { setLabel } from "./attributes.js";
+import { setLabel, setRelation } from "./attributes.js";
 import { t } from "./i18n.js";
 import type { CreateNoteOpts } from "./note_create.js";
 import server from "./server.js";
 
 /**
- * Code notes made ready for a scripting role: the language, the label that gives the role and, for
- * a widget, a skeleton to start from. The note owns the label, so removing it turns the role off.
+ * Notes that start with more than a type. Most are code notes made ready for a scripting role: the
+ * language, the label that gives the role and, for a widget, a skeleton to start from. The note owns
+ * the label, so removing it turns the role off. A PDF starts as a document of one empty page.
  *
  * Titles and content are resolved when used, as `note_create.ts` imports this module before the
  * translations are loaded.
@@ -38,6 +42,13 @@ const NOTE_PRESETS = {
         titleKey: "active_content_badges.type_backend_script",
         icon: "bx bx-server",
         mime: "application/javascript;env=backend"
+    },
+    pdf: {
+        titleKey: "note_types.pdf",
+        icon: "bx bxs-file-pdf",
+        type: "file",
+        mime: "application/pdf",
+        content: () => createBlankPdf(getDefaultPageSize(navigator.language))
     }
 } satisfies Record<string, NotePreset>;
 
@@ -47,6 +58,8 @@ interface NotePreset {
     titleKey: string;
     /** The icon class, `bx` prefix included. */
     icon: string;
+    /** `code` when absent. */
+    type?: NoteType;
     mime: string;
     label?: string;
     content?: () => string;
@@ -61,7 +74,7 @@ export function notePresetOptions(id: NotePresetId | undefined): NotePresetOptio
     if (!id) return {};
     const preset: NotePreset = NOTE_PRESETS[id];
     return {
-        type: "code",
+        type: preset.type ?? "code",
         mime: preset.mime,
         content: preset.content?.() ?? "",
         attributes: preset.label ? [ { type: "label", name: preset.label, value: "" } ] : []
@@ -70,25 +83,52 @@ export function notePresetOptions(id: NotePresetId | undefined): NotePresetOptio
 
 /** Turns an existing, empty note into one of the preset. */
 export async function applyNotePreset(noteId: string, id: NotePresetId) {
-    const { mime, content, attributes } = notePresetOptions(id);
-    await server.put(`notes/${noteId}/type`, { type: "code", mime });
+    const { type, mime, content, attributes } = notePresetOptions(id);
+    await server.put(`notes/${noteId}/type`, { type, mime });
     if (content) await server.put(`notes/${noteId}/data`, { content });
     for (const { name, value } of attributes) {
         await setLabel(noteId, name, value);
     }
 }
 
-/** The note type menu's rows, one per preset. */
+/**
+ * The attributes that a note made from a built-in template owns from the start, by the ID of the
+ * template. As the note owns them, removing one turns its setting off.
+ */
+const TEMPLATE_ATTRIBUTES = new Map<string, NonNullable<CreateNoteOpts["attributes"]>>([
+    // Inherited from the template, `#due` would need a `#due=off` that no single task can undo.
+    [ "_template_tasks", [ { type: "label", name: "due", value: "", isInheritable: true } ] ]
+]);
+
+/** The attributes that a new note made from the template `templateNoteId` starts with. */
+export function getTemplateAttributes(templateNoteId: string | undefined) {
+    return templateNoteId ? TEMPLATE_ATTRIBUTES.get(templateNoteId) ?? [] : [];
+}
+
+/** Turns an existing, empty note into one of the template. */
+export async function applyTemplate(noteId: string, templateNoteId: string) {
+    for (const { name, value, isInheritable } of getTemplateAttributes(templateNoteId)) {
+        await setLabel(noteId, name, value, isInheritable);
+    }
+    await setRelation(noteId, "template", templateNoteId);
+}
+
+/** The note type menu's rows for the scripting roles. */
 export function getNotePresetItems(command?: TreeCommandNames): MenuItem<TreeCommandNames>[] {
-    return (Object.keys(NOTE_PRESETS) as NotePresetId[]).map((id) => {
-        const preset: NotePreset = NOTE_PRESETS[id];
-        return {
-            title: t(preset.titleKey),
-            uiIcon: preset.icon,
-            command,
-            type: "code",
-            mime: preset.mime,
-            notePreset: id
-        };
-    });
+    return (Object.keys(NOTE_PRESETS) as NotePresetId[])
+        .filter((id) => id !== "pdf")
+        .map((id) => getNotePresetItem(id, command));
+}
+
+/** The note type menu's row for one preset. */
+export function getNotePresetItem(id: NotePresetId, command?: TreeCommandNames): MenuCommandItem<TreeCommandNames> {
+    const preset: NotePreset = NOTE_PRESETS[id];
+    return {
+        title: t(preset.titleKey),
+        uiIcon: preset.icon,
+        command,
+        type: preset.type ?? "code",
+        mime: preset.mime,
+        notePreset: id
+    };
 }

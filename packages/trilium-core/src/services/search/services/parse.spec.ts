@@ -8,7 +8,7 @@ import NoteContentFulltextExp from "../../search/expressions/note_content_fullte
 import NoteFlatTextExp from "../../search/expressions/note_flat_text.js";
 import OrExp from "../../search/expressions/or.js";
 import OrderByAndLimitExp from "../../search/expressions/order_by_and_limit.js";
-import PropertyComparisonExp from "../../search/expressions/property_comparison.js";
+import NotInArchiveExp from "../../search/expressions/not_in_archive.js";
 import SearchContext from "../../search/search_context.js";
 import handleParens from "./handle_parens.js";
 import lex from "./lex.js";
@@ -25,7 +25,7 @@ describe("Parser", () => {
             AndExp
         );
 
-        expectExpression(rootExp.subExpressions[0], PropertyComparisonExp);
+        assertIsArchived(rootExp.subExpressions[0]);
         const orExp = expectExpression(rootExp.subExpressions[2], OrExp);
         const flatTextExp = expectExpression(orExp.subExpressions[0], NoteFlatTextExp);
         expect(flatTextExp.tokens).toEqual(["hello", "hi"]);
@@ -167,9 +167,7 @@ describe("Parser", () => {
             AndExp
         );
 
-        const [firstSub, _, thirdSub, fourth] = expectSubexpressions(rootExp, PropertyComparisonExp, undefined, OrExp, LabelComparisonExp);
-
-        expect(firstSub.propertyName).toEqual("isArchived");
+        const [_archive, _, thirdSub, fourth] = expectSubexpressions(rootExp, NotInArchiveExp, undefined, OrExp, LabelComparisonExp);
 
         const noteFlatTextExp = expectExpression(thirdSub.subExpressions[0], NoteFlatTextExp);
         expect(noteFlatTextExp.tokens).toEqual(["hello"]);
@@ -472,10 +470,7 @@ function tokens(toks: (string | string[])[], cur = 0): Array<any> {
 }
 
 function assertIsArchived(_exp: Expression) {
-    const exp = expectExpression(_exp, PropertyComparisonExp);
-    expect(exp.propertyName).toEqual("isArchived");
-    expect(exp.operator).toEqual("=");
-    expect(exp.comparedValue).toEqual("false");
+    expectExpression(_exp, NotInArchiveExp);
 }
 
 /**

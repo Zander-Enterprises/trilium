@@ -10,6 +10,7 @@ import type Component from "../../components/component";
 import type { Screen } from "../../components/mobile_screen_switcher";
 import type FNote from "../../entities/fnote";
 import contextMenu from "../../menus/context_menu";
+import { findArchivedOnPath } from "../../services/archive";
 import cssClassManager from "../../services/css_class_manager";
 import froca from "../../services/froca";
 import hoisted_note from "../../services/hoisted_note";
@@ -27,7 +28,6 @@ import { useLongPressContextMenu } from "../react/hooks/dom";
 import {
     useChildNotes, useNote, useNoteColorClass, useNoteIcon, useNoteLabel, useNoteLabelBoolean
 } from "../react/hooks/note";
-import { useTriliumOptionBool } from "../react/hooks/options";
 import { useActiveNoteContext, useNoteTitle } from "../react/hooks/tree";
 import Icon from "../react/Icon";
 import NoItems from "../react/NoItems";
@@ -45,7 +45,7 @@ import {
  */
 export default function MobileNoteNavigator() {
     const { notePath: activeNotePath, hoistedNoteId, noteContext, parentComponent } = useActiveNoteContext();
-    const [hideArchived] = useTriliumOptionBool("hideArchivedNotes_main");
+    const hideArchived = !findArchivedOnPath(activeNotePath);
 
     const effectiveHoistedId = hoistedNoteId ?? "root";
     const [stack, setStack] = useState<string[]>([effectiveHoistedId]);

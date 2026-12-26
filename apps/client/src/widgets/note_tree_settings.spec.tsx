@@ -17,7 +17,6 @@ describe("TreeSettings", () => {
     beforeEach(() => {
         anchor = document.createElement("div");
         document.body.append(anchor);
-        options.set("hideArchivedNotes_main", "false");
         options.set("autoCollapseNoteTree", "true");
         options.set("treeScrollFollowNavigation", "true");
         options.set("treeDensity", "relaxed");
@@ -33,7 +32,6 @@ describe("TreeSettings", () => {
             renderInto(
                 <TreeSettings
                     anchor={anchor}
-                    onHideArchivedNotesChange={vi.fn()}
                     onClose={vi.fn()}
                     {...props}
                 />
@@ -76,11 +74,10 @@ describe("TreeSettings", () => {
         expect(sections.map((section) => [
             section.querySelectorAll(".tn-segmented-choice").length,
             section.querySelectorAll("input.switch-toggle").length
-        ])).toEqual([ [ 1, 0 ], [ 0, 1 ], [ 0, 1 ], [ 0, 1 ] ]);
+        ])).toEqual([ [ 1, 0 ], [ 0, 1 ], [ 0, 1 ] ]);
         expect(sections[0].classList).not.toContain("tn-card-option-wide");
         expect(densityButton(popup, "relaxed").getAttribute("aria-pressed")).toBe("true");
         expect(densityButton(popup, "dense").getAttribute("aria-pressed")).toBe("false");
-        expect(toggleNamed(popup, "hide-archived-notes").checked).toBe(false);
         expect(toggleNamed(popup, "auto-collapse-note-tree").checked).toBe(true);
         expect(toggleNamed(popup, "follow-active-note").checked).toBe(true);
         const otherButtons = [ ...popup.querySelectorAll("button") ]
@@ -88,10 +85,9 @@ describe("TreeSettings", () => {
         expect(otherButtons).toHaveLength(1);
     });
 
-    it("saves each change at once and reloads the tree only for archived notes", async () => {
+    it("saves each change at once", async () => {
         const save = vi.spyOn(options, "save");
-        const onHideArchivedNotesChange = vi.fn();
-        const popup = open({ onHideArchivedNotesChange });
+        const popup = open();
 
         await act(async () => densityButton(popup, "dense").click());
         expect(save).toHaveBeenLastCalledWith("treeDensity", "dense");
@@ -102,12 +98,6 @@ describe("TreeSettings", () => {
 
         await flip(popup, "auto-collapse-note-tree");
         expect(save).toHaveBeenLastCalledWith("autoCollapseNoteTree", "false");
-        expect(onHideArchivedNotesChange).not.toHaveBeenCalled();
-
-        await flip(popup, "hide-archived-notes");
-        expect(save).toHaveBeenLastCalledWith("hideArchivedNotes_main", "true");
-        expect(onHideArchivedNotesChange).toHaveBeenCalledOnce();
-        expect(toggleNamed(popup, "hide-archived-notes").checked).toBe(true);
     });
 
     it("closes from its close button or a press outside, not from the settings button", () => {
@@ -141,7 +131,6 @@ describe("TreeSettings", () => {
             const container = renderInto(
                 <TreeSettings
                     anchor={anchor}
-                    onHideArchivedNotesChange={vi.fn()}
                     onClose={vi.fn()}
                 />
             );

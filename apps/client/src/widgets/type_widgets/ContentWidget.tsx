@@ -24,6 +24,7 @@ import LlmSettings from "./options/llm";
 import NotificationSettings from "./options/notifications";
 import "./ContentWidget.css";
 import { t } from "../../services/i18n";
+import ArchivePage from "./archive";
 import BackendLog from "./code/BackendLog";
 import ReminderList from "./reminder_list";
 import SpaceUsage from "./space_usage";
@@ -32,7 +33,7 @@ export type OptionPages = "_optionsAppearance" | "_optionsShortcuts" | "_options
     | "_optionsNotifications";
 
 /** The tool notes that a page of their own shows. */
-type ToolNotes = "_backendLog" | "_spaceUsage" | "_reminderList";
+type ToolNotes = "_backendLog" | "_spaceUsage" | "_reminderList" | "_archive";
 
 type ContentPage = (props: TypeWidgetProps) => JSX.Element;
 
@@ -62,7 +63,8 @@ export const CONTENT_WIDGETS: Record<OptionPages | ToolNotes, ContentPage> = {
     _optionsNotifications: NotificationSettings,
     _backendLog: BackendLog,
     _spaceUsage: SpaceUsage,
-    _reminderList: ReminderList
+    _reminderList: ReminderList,
+    _archive: ArchivePage
 }
 
 /**

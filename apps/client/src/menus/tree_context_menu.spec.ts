@@ -5,7 +5,6 @@ import type NoteContext from "../components/note_context";
 import type FBranch from "../entities/fbranch";
 import type FNote from "../entities/fnote";
 import attributes from "../services/attributes";
-import { executeBulkActions } from "../services/bulk_action";
 import clipboard from "../services/clipboard";
 import { copyNoteLinkWithToast, copyTextWithToast } from "../services/clipboard_ext";
 import dialogService from "../services/dialog";
@@ -35,7 +34,6 @@ const appContextMock = vi.hoisted(() => ({
 
 vi.mock("../services/clipboard", () => ({ default: { getContents: vi.fn(() => null) } }));
 vi.mock("../components/app_context", () => ({ default: appContextMock }));
-vi.mock("../services/bulk_action", () => ({ executeBulkActions: vi.fn() }));
 vi.mock("../services/clipboard_ext", () => ({ copyTextWithToast: vi.fn(), copyNoteLinkWithToast: vi.fn() }));
 vi.mock("../widgets/dialogs/image_compression/image_compression_dialog", () => ({ showImageCompressionDialog: vi.fn() }));
 vi.mock("./custom-items/NoteColorPicker", () => ({ default: vi.fn(() => null) }));
@@ -405,7 +403,7 @@ describe("buildTreeContextMenuItems by note state", () => {
         expect(items.some((item) => "kind" in item && item.kind === "custom")).toBe(false);
     });
 
-    it("archives or unarchives one note by its label and several by a bulk action", async () => {
+    it("archives or restores the selected notes by their label", async () => {
         stubNoteTypes();
         const addLabel = vi.spyOn(attributes, "addLabel").mockResolvedValue(undefined);
         const removeLabel = vi.spyOn(attributes, "removeOwnedLabelByName").mockResolvedValue(true);
@@ -426,16 +424,45 @@ describe("buildTreeContextMenuItems by note state", () => {
         expect(await archive(archived)).toBe("bx bx-archive-out");
         expect(removeLabel).toHaveBeenCalledWith(archived.child, "archived");
 
+        addLabel.mockClear();
+        removeLabel.mockClear();
         await archive(plain, [ plain.child, other ]);
-        expect(executeBulkActions).toHaveBeenLastCalledWith([ plain.child.noteId, other.noteId ], [ { name: "addLabel", labelName: "archived" } ]);
+        expect(addLabel.mock.calls.map(([ noteId ]) => noteId))
+            .toEqual([ plain.child.noteId, other.noteId ]);
         await archive(archived, [ archived.child, otherArchived ]);
-        expect(executeBulkActions).toHaveBeenLastCalledWith([ archived.child.noteId, otherArchived.noteId ], [ { name: "deleteLabel", labelName: "archived" } ]);
+        expect(removeLabel.mock.calls.map(([ note ]) => note))
+            .toEqual([ archived.child, otherArchived ]);
 
         addLabel.mockClear();
-        vi.mocked(executeBulkActions).mockClear();
         await archive(plain, []);
         expect(addLabel).not.toHaveBeenCalled();
-        expect(executeBulkActions).not.toHaveBeenCalled();
+    });
+
+    it("offers no restore for a note that only sits below an archived one", async () => {
+        stubNoteTypes();
+        buildNote({
+            id: "archivedParent", title: "Parent", "#archived(inheritable)": "",
+            children: [ { id: "belowArchived", title: "Child" } ]
+        });
+        const note = froca.notes["belowArchived"];
+        const [ branch ] = note.getParentBranches();
+        const items = await buildTreeContextMenuItems({
+            note, branch, notePath: "archivedParent/belowArchived", component: {} as Component
+        });
+        expect(rowWith(items, byIcon("bx bx-archive-out")).enabled).toBe(false);
+    });
+
+    it("offers to convert text notes and plain collections to folders, and nothing else", async () => {
+        stubNoteTypes();
+        const offers = async (def: Parameters<typeof family>[0]) => {
+            const items = await buildTreeContextMenuItems({ ...family(def), component: {} as Component });
+            return items.some((item) =>
+                "title" in item && item.title === "tree-context-menu.convert-to-folder");
+        };
+        expect(await offers({ type: "text" })).toBe(true);
+        expect(await offers({ type: "book" })).toBe(true);
+        expect(await offers({ type: "book", "#viewType": "board" })).toBe(false);
+        expect(await offers({ type: "canvas" })).toBe(false);
     });
 
     it("renders the color picker for the note and opens image compression for it", async () => {

@@ -4,12 +4,11 @@ import contextMenu, { type MenuItem } from "../../menus/context_menu";
 import NoteColorPicker from "../../menus/custom-items/NoteColorPicker";
 import link_context_menu from "../../menus/link_context_menu";
 import { getDuplicateItems, type TreeCommandNames } from "../../menus/tree_context_menu";
-import attributes from "../../services/attributes";
+import { archiveNotes, canArchive, isInArchive, restoreNotes } from "../../services/archive";
 import branches from "../../services/branches";
 import { copyNoteLinkWithToast, copyTextWithToast } from "../../services/clipboard_ext";
 import froca from "../../services/froca";
 import { t } from "../../services/i18n";
-import options from "../../services/options";
 import tree from "../../services/tree";
 
 /** The menu of a note of the breadcrumb: the link's items, then those of the tree's menu that apply. */
@@ -66,13 +65,8 @@ export async function showNoteContextMenu(e: MouseEvent, notePath: string, paren
         {
             title: !isArchived ? t("tree-context-menu.archive") : t("tree-context-menu.unarchive"),
             uiIcon: !isArchived ? "bx bx-archive" : "bx bx-archive-out",
-            handler: () => {
-                if (!isArchived) {
-                    attributes.addLabel(note.noteId, "archived");
-                } else {
-                    attributes.removeOwnedLabelByName(note, "archived");
-                }
-            }
+            enabled: isArchived ? isInArchive(note) : canArchive(note),
+            handler: () => void (isArchived ? restoreNotes([ note ]) : archiveNotes([ note ]))
         },
         {
             title: t("tree-context-menu.delete"),
@@ -125,21 +119,8 @@ export async function showNoteContextMenu(e: MouseEvent, notePath: string, paren
 
 /** The menu of the empty end of the breadcrumb. */
 export function showEmptyAreaContextMenu(e: MouseEvent, parentComponent: Component | null, notePath: string | null | undefined) {
-    const hideArchivedNotes = (options.get("hideArchivedNotes_main") === "true");
-
     contextMenu.show({
         items: [
-            {
-                title: t("breadcrumb.empty_hide_archived_notes"),
-                handler: async () => {
-                    await options.save("hideArchivedNotes_main", !hideArchivedNotes ? "true" : "false");
-
-                    // Note tree doesn't update by itself.
-                    parentComponent?.triggerEvent("frocaReloaded", {});
-                },
-                checked: hideArchivedNotes
-            },
-            { kind: "separator" },
             {
                 title: t("tree-context-menu.copy-link-to-note"),
                 command: "copyNoteLink",

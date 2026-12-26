@@ -29,8 +29,9 @@ export interface LeftPaneController extends PaneModeController {
  *
  * @param isHorizontalLayout whether the layout is horizontal, where the peek edge also hides a
  * docked pane. The vertical layout peeks only a hidden pane.
+ * @param isCompactLayout whether no launch bar takes a share of the width beside the pane.
  */
-export function useLeftPane(isHorizontalLayout: boolean): LeftPaneController {
+export function useLeftPane(isHorizontalLayout: boolean, isCompactLayout = false): LeftPaneController {
     const pane = usePaneMode("leftPaneVisible", "left");
     const parentComponent = useContext(ParentComponent);
     const pendingFocus = useRef<"tree" | "detail" | null>(null);
@@ -91,7 +92,7 @@ export function useLeftPane(isHorizontalLayout: boolean): LeftPaneController {
 
     // After the paint, as `resizer` measures `#launcher-pane`, which is not in the page while the
     // layout first renders into a fragment.
-    useEffect(() => resizer.setupLeftPaneResizer(mode), [ mode, isHorizontalLayout ]);
+    useEffect(() => resizer.setupLeftPaneResizer(mode), [ mode, isHorizontalLayout, isCompactLayout ]);
 
     return { ...pane, isHorizontalLayout };
 }
@@ -101,8 +102,10 @@ export function useLeftPane(isHorizontalLayout: boolean): LeftPaneController {
  * each gap around these built-in children, from the one before the first to the one after the last.
  * The tree is loaded once the pane is first shown, and stays mounted while it is closed again.
  */
-export default function LeftPane({ pane, between }: {
+export default function LeftPane({ pane, header, between }: {
     pane: LeftPaneController;
+    /** Goes above everything else in the pane. */
+    header?: ComponentChildren;
     between?: (gap: number, builtInCount: number) => ComponentChildren;
 }) {
     const { mode, visible, isHorizontalLayout } = pane;
@@ -125,6 +128,7 @@ export default function LeftPane({ pane, between }: {
             style={{ "--left-pane-width": `${Math.max(leftPaneWidth ?? 0, 5)}%` }}
         >
             <div id="left-pane" className="peek-pane">
+                {header}
                 {between?.(0, builtInCount)}
                 {!isHorizontalLayout && <LazyQuickSearch />}
                 {!isHorizontalLayout && between?.(1, builtInCount)}

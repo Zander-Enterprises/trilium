@@ -1,5 +1,5 @@
 import { act } from "preact/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** How many times each legacy custom widget class was constructed. */
 const constructedWidgets = vi.hoisted(() => new Map<string, number>());
@@ -97,6 +97,10 @@ import { ParentComponent } from "../widgets/react/react_utils.js";
 import DesktopLayout from "./DesktopLayout.js";
 
 describe("DesktopLayout", () => {
+    // The parts of the layout load on demand, such as `SearchDefinition` for a search note, and a
+    // module graph that still loads when the environment is torn down fails the run.
+    afterAll(() => vi.dynamicImportSettled(), 60_000);
+
     beforeEach(() => {
         buildNote({ id: "_lbVisibleLaunchers", title: "Visible Launchers" });
         // The tab bar's history buttons follow these launchers.
@@ -178,6 +182,25 @@ describe("DesktopLayout", () => {
         expect(statusBar).toBeInstanceOf(HTMLElement);
         expect(statusBar?.parentElement?.id).toBe("rest-pane");
         expect(statusBar?.previousElementSibling?.id).toBe("vertical-main-container");
+    });
+
+    it("puts the launch bar into the left pane in the compact layout, above the quick search", () => {
+        options.set("layoutOrientation", "compact");
+        let container: HTMLElement | undefined;
+        act(() => { container = renderInto(<Layout />); });
+        const bars = container?.querySelectorAll("#launcher-pane");
+
+        expect(bars).toHaveLength(1);
+        expect(bars?.[0].classList.contains("compact")).toBe(true);
+        expect(bars?.[0].parentElement?.id).toBe("left-pane");
+        expect(bars?.[0].nextElementSibling?.querySelector(".quick-search, .custom-left-pane")
+            ?? bars?.[0].nextElementSibling).not.toBeNull();
+        expect(container?.querySelector("#left-pane .quick-search")).not.toBeNull();
+        // The pane can be shown again from the tab bar while it is hidden.
+        expect(container?.querySelector("#rest-pane > .tab-row-container .left-pane-toggle-button")).not.toBeNull();
+        expect(document.body.classList.contains("layout-compact")).toBe(true);
+        expect(document.body.classList.contains("layout-vertical")).toBe(true);
+        document.body.classList.remove("layout-compact", "layout-vertical");
     });
 
     it("puts the launch bar above the main container in the horizontal layout", () => {

@@ -149,6 +149,15 @@ function buildHiddenSubtreeDefinition(): HiddenSubtreeItem {
                 ]
             },
             {
+                id: "_archive",
+                title: t("hidden-subtree.archive-title"),
+                type: "contentWidget",
+                icon: "bx-archive",
+                attributes: [
+                    { type: "label", name: "keepCurrentHoisting" }
+                ]
+            },
+            {
                 id: "_backendLog",
                 title: t("hidden-subtree.backend-log-title"),
                 type: "contentWidget",

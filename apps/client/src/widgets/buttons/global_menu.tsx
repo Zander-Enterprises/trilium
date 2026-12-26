@@ -9,7 +9,11 @@ import Dropdown from "../react/Dropdown";
 import { useStaticTooltip } from "../react/hooks/tooltip";
 import { preloadLazyModule, useLazyModule } from "../react/LazyComponent";
 
-export default function GlobalMenu({ isHorizontalLayout }: { isHorizontalLayout: boolean }) {
+export default function GlobalMenu({ isHorizontalLayout, listsLaunchers }: {
+    isHorizontalLayout: boolean;
+    /** Whether the menu starts with the launchers, for a layout that has no launch bar. */
+    listsLaunchers?: boolean;
+}) {
     const logoRef = useRef<SVGSVGElement>(null);
     useStaticTooltip(logoRef, LOGO_TOOLTIP);
 
@@ -21,6 +25,7 @@ export default function GlobalMenu({ isHorizontalLayout }: { isHorizontalLayout:
             mobileBackdrop
             buttonProps={PRELOAD_ITEMS_PROPS}
         >
+            {listsLaunchers && <LazyLauncherMenuItems />}
             <LazyGlobalMenuItems />
         </Dropdown>
     );
@@ -39,6 +44,13 @@ const PRELOAD_ITEMS_PROPS = {
 function LazyGlobalMenuItems() {
     const globalMenuItems = useLazyModule(loadGlobalMenuItems);
     return globalMenuItems && <globalMenuItems.default />;
+}
+
+const loadLauncherMenuItems = () => import("../launch_bar/LauncherMenuItems");
+
+function LazyLauncherMenuItems() {
+    const launcherMenuItems = useLazyModule(loadLauncherMenuItems);
+    return launcherMenuItems && <launcherMenuItems.default />;
 }
 
 function VerticalLayoutIcon({ logoRef }: { logoRef?: RefObject<SVGSVGElement | null> }) {

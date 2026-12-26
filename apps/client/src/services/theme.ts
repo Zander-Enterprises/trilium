@@ -1,4 +1,5 @@
 import type { UserTheme } from "@triliumnext/commons";
+import { getMonochromeTheme } from "@triliumnext/commons/src/lib/monochrome_themes.js";
 
 import { readCssVar } from "../utils/css-var.js";
 
@@ -18,6 +19,11 @@ export function getThemeStyle(): "auto" | "light" | "dark" {
 
     if (configuredTheme === "next-dark") {
         return "dark";
+    }
+
+    const monochromeTheme = getMonochromeTheme(configuredTheme);
+    if (monochromeTheme) {
+        return monochromeTheme.scheme;
     }
 
     const style = window.getComputedStyle(document.body);
@@ -87,6 +93,14 @@ export function getConfiguredThemeStylesheets(stylesheetsPath: string, theme: st
         return [
             { href: `${stylesheetsPath}/theme-next-light.css` },
             { href: `${stylesheetsPath}/theme-eink.css` }
+        ];
+    }
+
+    const monochromeTheme = getMonochromeTheme(theme);
+    if (monochromeTheme) {
+        return [
+            { href: `${stylesheetsPath}/theme-${monochromeTheme.base}.css` },
+            { href: `${stylesheetsPath}/theme-${monochromeTheme.id}.css` }
         ];
     }
 
@@ -208,7 +222,7 @@ export async function applyThemeFromOptions() {
     const { default: options } = await import("./options.js");
     const getActiveTheme = () => options.is("eInkMode") ? "eink" : options.get("theme");
     const theme = getActiveTheme();
-    if (BUILTIN_THEMES.has(theme)) {
+    if (BUILTIN_THEMES.has(theme) || getMonochromeTheme(theme)) {
         applyTheme(theme);
         return;
     }

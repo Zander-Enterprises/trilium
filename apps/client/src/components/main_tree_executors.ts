@@ -196,8 +196,4 @@ export default class MainTreeExecutors extends Component {
         if (!ancestorNoteId) return;
         this.triggerCommand("showRecentChanges", { ancestorNoteId });
     }
-
-    async toggleArchivedNotesCommand(){
-        await this.tree?.toggleArchivedNotes();
-    }
 }

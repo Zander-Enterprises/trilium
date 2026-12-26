@@ -2,6 +2,7 @@ import "./SyncStatus.css";
 
 import { SyncPullProgress, WebSocketMessage } from "@triliumnext/commons";
 import clsx from "clsx";
+import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 
 import { t } from "../../services/i18n";
@@ -51,7 +52,10 @@ const STATE_MAPPINGS: Record<SyncState, StateMapping> = {
     }
 };
 
-export default function SyncStatus({ launcherNote }: LauncherNoteProps) {
+export default function SyncStatus({ launcherNote, whenOff }: LauncherNoteProps & {
+    /** Shown in place of the status while no sync server is set up. */
+    whenOff?: ComponentChildren;
+}) {
     const { syncState, pullProgress } = useSyncStatus();
     const { title, icon, hasChanges } = STATE_MAPPINGS[syncState];
     const spanRef = useRef<HTMLSpanElement>(null);
@@ -71,7 +75,9 @@ export default function SyncStatus({ launcherNote }: LauncherNoteProps) {
         ? !!effectiveSyncServerHost
         : !!storedSyncServerHost && storedSyncServerHost !== "disabled";
 
-    return (showSyncStatus &&
+    if (!showSyncStatus) return <>{whenOff}</>;
+
+    return (
         <div
             class="sync-status-widget launcher-button"
             onContextMenu={launcherContextMenuHandler(launcherNote)}

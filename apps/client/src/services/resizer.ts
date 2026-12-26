@@ -30,15 +30,16 @@ function setupLeftPaneResizer(mode: PaneMode) {
 
     const layoutOrientation = options.get("layoutOrientation");
     // `.left-pane-peek-button` follows `#launcher-pane` in the vertical layout, and is not
-    // displayed while the pane is docked.
-    const reservedPx = layoutOrientation === "vertical"
-        ? ($("#launcher-pane").outerWidth() || 0)
+    // displayed while the pane is docked. The compact layout has the launchers in the left pane.
+    const isHorizontal = layoutOrientation === "horizontal";
+    const reservedPx = !isHorizontal
+        ? (layoutOrientation === "compact" ? 0 : $("#launcher-pane").outerWidth() || 0)
             + ($(".left-pane-peek-button").get(0)?.offsetWidth ?? 0)
         : 0;
     // Window resizing causes `window.innerWidth` to change, so `reservedWidth` needs to be recalculated each time.
     const reservedWidth = reservedPx / window.innerWidth * 100;
     if (mode !== "docked") {
-        $("#rest-pane").css("width", layoutOrientation === "vertical" ? `${100 - reservedWidth}%` : "100%");
+        $("#rest-pane").css("width", !isHorizontal ? `${100 - reservedWidth}%` : "100%");
     }
     if (mode === "closed") {
         return;

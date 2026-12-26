@@ -1,3 +1,6 @@
+import { MONOCHROME_THEMES } from "@triliumnext/commons/src/lib/monochrome_themes.js";
+import { readFileSync } from "fs";
+import { join } from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -85,6 +88,8 @@ describe("getThemeStyle", () => {
         expect(getThemeStyle()).toBe("dark");
         setTheme("eink");
         expect(getThemeStyle()).toBe("light");
+        setTheme("mono-black");
+        expect(getThemeStyle()).toBe("dark");
 
         // None of the explicit branches should fall through to computed styles.
         expect(computed).not.toHaveBeenCalled();
@@ -173,6 +178,22 @@ describe("getConfiguredThemeStylesheets", () => {
             { href: `${STYLESHEETS_PATH}/theme-next-light.css` },
             { href: `${STYLESHEETS_PATH}/theme-eink.css` }
         ]);
+    });
+
+    it("loads each monochrome theme over its Next base, from a stylesheet that sets the whole palette", () => {
+        const dir = join(__dirname, "../stylesheets");
+        const usedTokens = new Set(readFileSync(join(dir, "theme-mono/base.css"), "utf8").match(/--mono-[a-z-]+/g));
+        expect(usedTokens.size).toBeGreaterThan(10);
+
+        for (const { id, base } of MONOCHROME_THEMES) {
+            expect(getConfiguredThemeStylesheets(STYLESHEETS_PATH, id)).toEqual([
+                { href: `${STYLESHEETS_PATH}/theme-${base}.css` },
+                { href: `${STYLESHEETS_PATH}/theme-${id}.css` }
+            ]);
+            const css = readFileSync(join(dir, `theme-${id}.css`), "utf8");
+            const setTokens = new Set(Array.from(css.matchAll(/(--mono-[a-z-]+):/g), ([ , name ]) => name));
+            expect([ ...usedTokens ].filter((name) => !setTokens.has(name)), id).toEqual([]);
+        }
     });
 
     it("uses the custom CSS URL for non-built-in themes, but never for the light baseline", () => {

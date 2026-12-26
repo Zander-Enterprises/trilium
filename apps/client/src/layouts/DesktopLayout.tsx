@@ -12,6 +12,7 @@ import GlobalMenu from "../widgets/buttons/global_menu.js";
 import LeftPaneToggle, { LeftPanePeekButton } from "../widgets/buttons/left_pane_toggle.js";
 import CloseZenModeButton from "../widgets/close_zen_button.js";
 import LeftPane, { useLeftPane } from "../widgets/containers/LeftPane.js";
+import CompactLaunchBar from "../widgets/launch_bar/CompactLaunchBar.js";
 import LauncherContainer from "../widgets/launch_bar/LauncherContainer.js";
 import SpacerWidget from "../widgets/launch_bar/SpacerWidget.js";
 import { FixedFormattingToolbar } from "../widgets/layout/FormattingToolbar.js";
@@ -31,13 +32,16 @@ import TabBar from "./TabBar.js";
 export default function DesktopLayout() {
     const [ layoutOrientation ] = useTriliumOption("layoutOrientation");
     const isHorizontal = layoutOrientation === "horizontal";
+    // Without a launch bar pane. It is otherwise laid out as the vertical layout.
+    const isCompact = layoutOrientation === "compact";
     const orientation = isHorizontal ? "horizontal" : "vertical";
     // `index.ts` sets the class at startup; it follows a change of the option from then on.
     useLayoutEffect(() => {
         document.body.classList.toggle("layout-horizontal", isHorizontal);
         document.body.classList.toggle("layout-vertical", !isHorizontal);
-    }, [ isHorizontal ]);
-    const leftPane = useLeftPane(isHorizontal);
+        document.body.classList.toggle("layout-compact", isCompact);
+    }, [ isHorizontal, isCompact ]);
+    const leftPane = useLeftPane(isHorizontal, isCompact);
     useAppearance();
     const widgetsByParent = useCustomWidgets();
     useLoadCustomWidgets();
@@ -59,17 +63,17 @@ export default function DesktopLayout() {
 
     return (
         <div id="root-widget" className={`desktop-layout ${orientation}-layout`} onClick={triggerLegacyCommand}>
-            {fullWidthTabBar && <TabBar fullWidth leftPaneToggle={isHorizontal} />}
+            {fullWidthTabBar && <TabBar fullWidth leftPaneToggle={isHorizontal || isCompact} />}
             {isHorizontal && launcherPane}
             <div
                 id="horizontal-main-container"
                 className={clsx(leftPane.mode !== "docked" && "left-pane-hidden")}
             >
-                {!isHorizontal && launcherPane}
+                {!isHorizontal && !isCompact && launcherPane}
                 <LeftPanePeekButton />
-                <LeftPane pane={leftPane} between={(gap, builtInCount) => <CustomWidgets parent="left-pane" slot={paneSlots.leftPane} gap={gap} builtInCount={builtInCount} />} />
+                <LeftPane pane={leftPane} header={isCompact && <CompactLaunchBar />} between={(gap, builtInCount) => <CustomWidgets parent="left-pane" slot={paneSlots.leftPane} gap={gap} builtInCount={builtInCount} />} />
                 <div id="rest-pane">
-                    {!fullWidthTabBar && <TabBar fullWidth={false} leftPaneToggle={false} />}
+                    {!fullWidthTabBar && <TabBar fullWidth={false} leftPaneToggle={isCompact} />}
                     <FixedFormattingToolbar />
                     <div id="vertical-main-container">
                         <div id="center-pane">

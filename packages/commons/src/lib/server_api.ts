@@ -1352,6 +1352,19 @@ export function toLinkMapDepth(value: unknown, fallback: LinkMapDepth = DEFAULT_
     return LINK_MAP_DEPTHS.find((candidate) => candidate === depth) ?? fallback;
 }
 
+/** One entry of `PATCH /api/notes/:noteId/attributes`. */
+export interface AttributeChange {
+    type: "label" | "relation";
+    name: string;
+    /**
+     * The one of the note's own attributes of this name to change, where it has several. Without
+     * it, a value goes to the first one, and `null` removes them all.
+     */
+    attributeId?: string;
+    /** The value to set on the note's own attribute, or `null` to remove the note's own ones of this name. */
+    value: string | null;
+}
+
 export interface UpdateAttributeResponse {
     attributeId: string;
 }
@@ -1515,7 +1528,7 @@ export type BootstrapDefinition = {
     device: "mobile" | "desktop" | "print" | false;
     csrfToken?: string;
     headingStyle: "plain" | "underline" | "markdown";
-    layoutOrientation: "vertical" | "horizontal";
+    layoutOrientation: LayoutOrientation;
     platform?: "aix" | "android" | "darwin" | "freebsd" | "haiku" | "linux" | "openbsd" | "sunos" | "win32" | "cygwin" | "netbsd" | "web";
     /** The server's CPU architecture, as Node names it (`x64`, `arm64`, …). Absent in standalone. */
     arch?: string;
@@ -1655,3 +1668,9 @@ export interface ScriptFailure {
     /** The note that failed, which is a child module note where one of those did. */
     noteId?: string;
 }
+
+/**
+ * Where the launchers are: a bar beside the note tree, a bar across the window, or, in `compact`, a
+ * few buttons above the note tree with the other ones in the logo menu.
+ */
+export type LayoutOrientation = "vertical" | "horizontal" | "compact";

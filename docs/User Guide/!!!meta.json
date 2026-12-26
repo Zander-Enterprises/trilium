@@ -2939,16 +2939,7 @@
                                     ],
                                     "format": "markdown",
                                     "dataFileName": "Archived Notes.md",
-                                    "attachments": [
-                                        {
-                                            "attachmentId": "ke9mcD9x5Jg4",
-                                            "title": "hide-archived.png",
-                                            "role": "image",
-                                            "mime": "image/png",
-                                            "position": 10,
-                                            "dataFileName": "Archived Notes_hide-archived.png"
-                                        }
-                                    ]
+                                    "attachments": []
                                 },
                                 {
                                     "isClone": false,
@@ -5026,6 +5017,40 @@
                     "children": [
                         {
                             "isClone": false,
+                            "noteId": "SBR1iUvELlR0",
+                            "notePath": [
+                                "pOsGYCXsbNQG",
+                                "KSZ04uQ2D1St",
+                                "SBR1iUvELlR0"
+                            ],
+                            "title": "Folder",
+                            "notePosition": 10,
+                            "prefix": null,
+                            "isExpanded": false,
+                            "type": "text",
+                            "mime": "text/html",
+                            "attributes": [
+                                {
+                                    "type": "label",
+                                    "name": "shareAlias",
+                                    "value": "folder",
+                                    "isInheritable": false,
+                                    "position": 10
+                                },
+                                {
+                                    "type": "label",
+                                    "name": "iconClass",
+                                    "value": "bx bx-folder",
+                                    "isInheritable": false,
+                                    "position": 20
+                                }
+                            ],
+                            "format": "markdown",
+                            "dataFileName": "Folder.md",
+                            "attachments": []
+                        },
+                        {
+                            "isClone": false,
                             "noteId": "iPIMuisry3hd",
                             "notePath": [
                                 "pOsGYCXsbNQG",
@@ -5033,7 +5058,7 @@
                                 "iPIMuisry3hd"
                             ],
                             "title": "Text",
-                            "notePosition": 10,
+                            "notePosition": 20,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -5502,12 +5527,12 @@
                                             "dataFileName": "Developer-specific formatting_image.jpg"
                                         },
                                         {
-                                            "attachmentId": "V9BY5v8WX15Q",
+                                            "attachmentId": "KaNqiEsfiDHe",
                                             "title": "image.png",
                                             "role": "image",
-                                            "mime": "image/jpg",
+                                            "mime": "image/png",
                                             "position": 10,
-                                            "dataFileName": "1_Developer-specific formatting_image.jpg"
+                                            "dataFileName": "Developer-specific formatting_image.png"
                                         }
                                     ],
                                     "dirFileName": "Developer-specific formatting",
@@ -5548,12 +5573,12 @@
                                             "dataFileName": "Code blocks.md",
                                             "attachments": [
                                                 {
-                                                    "attachmentId": "DyHSLO958cdd",
+                                                    "attachmentId": "84Weup3GmOBa",
                                                     "title": "image.png",
                                                     "role": "image",
-                                                    "mime": "image/jpg",
+                                                    "mime": "image/png",
                                                     "position": 10,
-                                                    "dataFileName": "Code blocks_image.jpg"
+                                                    "dataFileName": "Code blocks_image.png"
                                                 }
                                             ]
                                         }
@@ -7066,7 +7091,7 @@
                                 "6f9hih2hXXZk"
                             ],
                             "title": "Code",
-                            "notePosition": 40,
+                            "notePosition": 50,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7109,7 +7134,7 @@
                                 "m523cpzocqaD"
                             ],
                             "title": "Saved Search",
-                            "notePosition": 60,
+                            "notePosition": 70,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7152,7 +7177,7 @@
                                 "iRwzGnHPzonm"
                             ],
                             "title": "Relation Map",
-                            "notePosition": 70,
+                            "notePosition": 80,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7219,7 +7244,7 @@
                                 "bdUJEHsAPYQR"
                             ],
                             "title": "Note Map",
-                            "notePosition": 90,
+                            "notePosition": 100,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7262,7 +7287,7 @@
                                 "HcABDtFCkbFN"
                             ],
                             "title": "Render Note",
-                            "notePosition": 110,
+                            "notePosition": 120,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7305,7 +7330,7 @@
                                 "s1aBHPd79XYj"
                             ],
                             "title": "Mermaid Diagrams",
-                            "notePosition": 140,
+                            "notePosition": 150,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7437,7 +7462,7 @@
                                 "grjYqerjn243"
                             ],
                             "title": "Canvas",
-                            "notePosition": 170,
+                            "notePosition": 180,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7480,7 +7505,7 @@
                                 "BJCquOdYNvni"
                             ],
                             "title": "Handwriting",
-                            "notePosition": 180,
+                            "notePosition": 190,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7514,7 +7539,7 @@
                                 "1vHRoWCEjj0L"
                             ],
                             "title": "Web View",
-                            "notePosition": 190,
+                            "notePosition": 200,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7548,7 +7573,7 @@
                                 "gBbsAeiuUxI5"
                             ],
                             "title": "Mind Map",
-                            "notePosition": 200,
+                            "notePosition": 210,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7591,7 +7616,7 @@
                                 "W8vYD3Q1zjCR"
                             ],
                             "title": "File",
-                            "notePosition": 220,
+                            "notePosition": 230,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7809,7 +7834,7 @@
                                 "GWHEkY4I4OE3"
                             ],
                             "title": "Spreadsheets",
-                            "notePosition": 230,
+                            "notePosition": 240,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7852,7 +7877,7 @@
                                 "6RM1Q7ppFVoj"
                             ],
                             "title": "Markdown",
-                            "notePosition": 240,
+                            "notePosition": 250,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7895,7 +7920,7 @@
                                 "jludwdW7N4hg"
                             ],
                             "title": "Converting between note types",
-                            "notePosition": 250,
+                            "notePosition": 260,
                             "prefix": null,
                             "isExpanded": false,
                             "type": "text",
@@ -7918,6 +7943,40 @@
                             ],
                             "format": "markdown",
                             "dataFileName": "Converting between note types.md",
+                            "attachments": []
+                        },
+                        {
+                            "isClone": false,
+                            "noteId": "lLWDsW3FA2q2",
+                            "notePath": [
+                                "pOsGYCXsbNQG",
+                                "KSZ04uQ2D1St",
+                                "lLWDsW3FA2q2"
+                            ],
+                            "title": "Space",
+                            "notePosition": 270,
+                            "prefix": null,
+                            "isExpanded": false,
+                            "type": "text",
+                            "mime": "text/html",
+                            "attributes": [
+                                {
+                                    "type": "label",
+                                    "name": "shareAlias",
+                                    "value": "space",
+                                    "isInheritable": false,
+                                    "position": 10
+                                },
+                                {
+                                    "type": "label",
+                                    "name": "iconClass",
+                                    "value": "bx bx-planet",
+                                    "isInheritable": false,
+                                    "position": 20
+                                }
+                            ],
+                            "format": "markdown",
+                            "dataFileName": "Space.md",
                             "attachments": []
                         }
                     ]
@@ -7977,6 +8036,14 @@
                             "mime": "image/webp",
                             "position": 10,
                             "dataFileName": "Collections_collection_table.webp"
+                        },
+                        {
+                            "attachmentId": "JwRcfxZioQIm",
+                            "title": "collection_tasks.webp",
+                            "role": "image",
+                            "mime": "image/webp",
+                            "position": 10,
+                            "dataFileName": "Collections_collection_tasks.webp"
                         },
                         {
                             "attachmentId": "tgdna1b1s44A",
@@ -8549,6 +8616,49 @@
                                     "mime": "image/png",
                                     "position": 10,
                                     "dataFileName": "Dashboard_image.png"
+                                }
+                            ]
+                        },
+                        {
+                            "isClone": false,
+                            "noteId": "l5l4ga4e857F",
+                            "notePath": [
+                                "pOsGYCXsbNQG",
+                                "GTwFsgaA0lCt",
+                                "l5l4ga4e857F"
+                            ],
+                            "title": "Task List",
+                            "notePosition": 140,
+                            "prefix": null,
+                            "isExpanded": false,
+                            "type": "text",
+                            "mime": "text/html",
+                            "attributes": [
+                                {
+                                    "type": "label",
+                                    "name": "shareAlias",
+                                    "value": "task-list",
+                                    "isInheritable": false,
+                                    "position": 10
+                                },
+                                {
+                                    "type": "label",
+                                    "name": "iconClass",
+                                    "value": "bx bx-task",
+                                    "isInheritable": false,
+                                    "position": 20
+                                }
+                            ],
+                            "format": "markdown",
+                            "dataFileName": "Task List.md",
+                            "attachments": [
+                                {
+                                    "attachmentId": "T4Y8gIECGt8i",
+                                    "title": "demo.webp",
+                                    "role": "image",
+                                    "mime": "image/webp",
+                                    "position": 10,
+                                    "dataFileName": "Task List_demo.webp"
                                 }
                             ]
                         }

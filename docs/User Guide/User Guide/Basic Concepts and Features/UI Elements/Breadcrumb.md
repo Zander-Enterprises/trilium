@@ -19,10 +19,9 @@ It is part of the <a class="reference-link" href="Status%20bar.md">Status bar</
     *   Clicking on an icon will navigate to that particular note.
     *   To find a child note by its title, start typing: the field at the bottom of the menu filters the list.
     *   It's also possible to create a new child note from here.
-    *   The menu can optionally hide the archived notes.
+    *   Archived notes are not listed.
 *   If the current note is deep within a hierarchy, the segments will collapse into a \[…\] button in order not to occupy too much space.
     *   Clicking this button will display each collapsed entry as a menu item. Clicking on it will navigate to that particular note.
 *   Right clicking on an empty space to the right of the breadcrumb (before the other status bar items) will reveal another menu that allows:
-    *   Toggling whether archived notes are displayed in the breadcrumb and in the note tree.
     *   Copying a link to the current note, as described in <a class="reference-link" href="../../Advanced%20Usage/App%20links.md">App links</a>.
     *   Copying the current note path.

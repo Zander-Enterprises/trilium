@@ -145,7 +145,8 @@ describe("bootstrap_utils (real DB)", () => {
             dark: `${ASSET_PATH}/stylesheets/theme-dark.css`,
             next: `${ASSET_PATH}/stylesheets/theme-next.css`,
             "next-light": `${ASSET_PATH}/stylesheets/theme-next-light.css`,
-            "next-dark": `${ASSET_PATH}/stylesheets/theme-next-dark.css`
+            "next-dark": `${ASSET_PATH}/stylesheets/theme-next-dark.css`,
+            "mono-black": `${ASSET_PATH}/stylesheets/theme-mono-black.css`
         };
 
         for (const [theme, expected] of Object.entries(expectations)) {
@@ -230,6 +231,8 @@ describe("bootstrap_utils (real DB)", () => {
         expect(fullPayload("next").preloadFonts).toEqual([ boxicons, inter ]);
         expect(fullPayload("next-dark").preloadFonts).toEqual([ boxicons, inter ]);
         expect(fullPayload("light").preloadFonts).toEqual([ boxicons ]);
+        expect(fullPayload("mono-black").preloadFonts)
+            .toEqual([ boxicons, `${ASSET_PATH}/fonts/Geist/Geist-VariableFont_wght.woff2` ]);
 
         cls.init(() => {
             const { note } = notes.createNewNote({

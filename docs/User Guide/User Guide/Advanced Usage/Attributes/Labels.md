@@ -44,7 +44,7 @@ This is a list of labels that Trilium natively supports.
 | `disableVersioning` | Disables automatic creation of <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notes/Note%20Revisions.md">Note Revisions</a> for a particular note. Useful for e.g. large, but unimportant notes - e.g. large JS libraries used for scripting. |
 | `versioningLimit` | Limits the maximum number of <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notes/Note%20Revisions.md">Note Revisions</a> for a particular note, overriding the global settings. |
 | `calendarRoot` | Marks the note which should be used as root for <a class="reference-link" href="../Advanced%20Showcases/Day%20Notes.md">Day Notes</a>. Only one should be marked as such. |
-| `archived` | Hides notes from default search results and dialogs. Archived notes can optionally be hidden in the <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/UI%20Elements/Note%20Tree.md">Note Tree</a>. |
+| `archived` | Puts the note in the Archive, out of the note tree and the default search results. See <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notes/Archived%20Notes.md">Archived Notes</a>. |
 | `excludeFromExport` | Excludes this note and its children when exporting. |
 | `run`, `runOnInstance`, `runAtHour` | See <a class="reference-link" href="../../Scripting/Backend%20scripts/Backend%20Events.md">Backend Events</a>. |
 | `disableInclusion` | Scripts with this label won't be included into parent script execution. |
@@ -92,6 +92,7 @@ This is a list of labels that Trilium natively supports.
 | `map:*` | Defines specific options for the <a class="reference-link" href="../../Collections/Geo%20Map.md">Geo Map</a>. |
 | `calendar:*` | Defines specific options for the <a class="reference-link" href="../../Collections/Calendar.md">Calendar</a>. |
 | `reminder*` | Shows a notification at a date. See <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notifications/Reminders.md">Reminders</a>. |
+| `due`, `due:*` | Shows a notification when a task is due. See the _Due dates_ section of <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notifications/Reminders.md">Reminders</a>. |
 | `notificationGroup` | Adds a word before the title of a note's reminders, such as _Birthday: John Smith_. See <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notifications/Reminders.md">Reminders</a>. |
 | `viewType` | Sets the view of child notes (e.g. grid or list). See <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notes/Note%20List.md">Note List</a> for more information. |
 | `webViewSrc` | Defines the URL of the <a class="reference-link" href="../../Note%20Types/Web%20View.md">Web View</a>. |

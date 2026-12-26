@@ -27,8 +27,9 @@ async function main() {
     build.copy(`viewer/wasm`, `web/wasm`);
 
     // Copy the custom files.
-    await buildScript("web/custom.mjs");
+    await buildScripts();
     build.copy("src/custom.css", "web/custom.css");
+    build.copy("/" + relative(build.rootDir, require.resolve("@embedpdf/pdfium/pdfium.wasm")), "web/pdfium.wasm");
 
     // Copy locales.
     const localeMappings = {};
@@ -64,9 +65,17 @@ async function main() {
     }
 }
 
-async function buildScript(outPath: string) {
+async function buildScripts() {
+    await Promise.all([
+        buildScript("src/custom.ts", "web/custom.mjs"),
+        // Loaded by `custom.mjs` when the reader starts to edit text.
+        buildScript("src/text/engine.ts", "web/text_engine.mjs")
+    ]);
+}
+
+async function buildScript(entryPoint: string, outPath: string) {
     await esbuild({
-        entryPoints: [join(build.projectDir, "src/custom.ts")],
+        entryPoints: [join(build.projectDir, entryPoint)],
         tsconfig: join(build.projectDir, "tsconfig.app.json"),
         bundle: true,
         outfile: join(build.outDir, outPath),
@@ -77,7 +86,7 @@ async function buildScript(outPath: string) {
 }
 
 async function rebuildCustomFiles() {
-    await buildScript("web/custom.mjs");
+    await buildScripts();
     build.copy("src/custom.css", "web/custom.css");
 }
 

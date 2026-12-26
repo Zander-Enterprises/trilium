@@ -1,7 +1,7 @@
 # PDFs
 <figure class="image image_resized" style="width:74.34%;"><img style="aspect-ratio:1360/698;" src="PDFs_image.png" width="1360" height="698"></figure>
 
-PDFs file can be uploaded in Trilium, where they will be displayed without the need to download them first.
+PDF files can be uploaded in Trilium, where they will be displayed without the need to download them first. A PDF can also be [started from a blank page](#creating-a-pdf).
 
 Since v0.102.0, PDFs will be rendered using Trilium's built-in PDF viewer, which is a customization of [Mozilla's PDF.js viewer](https://mozilla.github.io/pdf.js/) (also built-in in the Mozilla Firefox browser). Versions prior to that render PDFs using the browser's default PDF viewer.
 
@@ -9,11 +9,36 @@ Since v0.102.0, PDFs will be rendered using Trilium's built-in PDF viewer, which
 
 *   The last page viewed and scroll position is maintained in between restarts or note navigations.
 *   Annotations (text, highlights) as well as comments. These are saved automatically.
+*   The original text can be [changed](#editing-text), and new text written.
+*   Pages can be moved, copied, deleted, exported and added from another PDF.
 *   Forms can be filled.
 *   Can be printed or downloaded.
 *   Can be saved as a [template](../../Advanced%20Usage/Templates.md) and the content of the PDF will be copied over to the new note. This is especially useful in combination with annotations or filled forms.
 *   Integrates with the <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/UI%20Elements/Right%20Sidebar.md">Right Sidebar</a> by displaying the list of pages with thumbnails, table of contents and a listing of the annotations.
 *   Basic support for signatures (the hand-drawn ones, not proper digital signatures), similar to annotations. Signatures are stored and can be reused across multiple documents (up to 5).
+
+## Creating a PDF
+
+In the <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/UI%20Elements/Note%20Tree.md">Note Tree</a>, right-click a note, point at _Insert child note_ or _Insert note after_ and select _PDF_. The new PDF has one blank page, in Letter or A4 size depending on the region of the browser. Write on it as described below, and add more pages with _Add blank page_ in the _Pages_ panel.
+
+## Editing text
+
+Press _Edit text_ in the PDF toolbar to change the text of the document itself:
+
+*   Click a paragraph to change it. Lines wrap as you type, and the text below moves when the paragraph becomes longer.
+*   Click an empty spot to write new text there.
+*   Use the bar at the top to set the size, bold, italic and color of the selected text, and to undo or redo a change.
+*   Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or click elsewhere to keep a change, or <kbd>Esc</kbd> to discard it.
+*   Press _Done_ to save the document and return to reading.
+
+Trilium keeps the previous version of the PDF in the <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notes/Note%20Revisions.md">Note Revisions</a>.
+
+Some limits apply:
+
+*   Changed text uses the font of the document where that font has the characters. A word with other characters is written in a similar standard font. Characters without any font, such as Chinese ones, are refused.
+*   Lines and pictures stay in place when the text below a paragraph moves, and a changed justified paragraph becomes left-aligned.
+*   Scanned pages are pictures, so their text cannot be changed. The same goes for PDFs that need a password.
+*   Changing a digitally signed PDF makes its signature invalid.
 
 ## Storing last position and settings
 
@@ -66,6 +91,24 @@ Since modifications are automatically saved, there's no need to manually save th
 The benefit of “baked-in annotations” is that they are also accessible if downloading (for external use outside Trilium) or sharing the note.
 
 The downside is that the entire PDF needs to be sent back to the server, which can slow down performance for larger documents. If you encounter any issues from this system, feel free to [report it](../../Troubleshooting/Reporting%20issues.md).
+
+## Editing pages
+
+The pages of a PDF can be rearranged without leaving Trilium. Press the first button on the left side of the PDF toolbar to open the _Pages_ panel, which shows a thumbnail of each page:
+
+*   To move a page, drag its thumbnail to another place.
+*   To copy, cut or delete pages, check them and use the _Manage_ menu. After a copy or a cut, buttons to paste the pages appear between the thumbnails.
+*   To save some of the pages as a file of their own, check them and select _Export selected…_ in the _Manage_ menu.
+*   To add an empty page after the current one, press _Add blank page_.
+*   To add the pages of another PDF, press the _+_ button and pick the file. They are inserted after the current page.
+
+An _Undo_ button appears after a cut or a deletion. The changes are saved automatically, like annotations. Pages that were cut are saved as removed only once they are pasted or the message at the top of the panel is dismissed.
+
+Before the first change to the pages is saved, Trilium keeps the previous version of the PDF in the <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notes/Note%20Revisions.md">Note Revisions</a>, so deleted pages can be recovered from there.
+
+Once the panel is closed, the PDF is loaded again for the table of contents and the <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/UI%20Elements/Right%20Sidebar.md">Right Sidebar</a> to match the new pages. An existing link to a page keeps its page number, so it can point at another page afterwards.
+
+Pages and text cannot be edited if the note is marked as <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notes/Read-Only%20Notes.md">Read-Only Notes</a>.
 
 ## Linking to a heading
 

@@ -43,6 +43,8 @@ declare global {
                 getPageView(pageIndex: number): {
                     div: HTMLDivElement;
                     viewport: {
+                        /** The box of the page in PDF units: left, bottom, right, top. */
+                        viewBox: number[];
                         /** The size of the page in CSS pixels, at the zoom and rotation. */
                         width: number;
                         height: number;
@@ -58,11 +60,17 @@ declare global {
                 } | undefined;
                 container: HTMLElement;
             };
+            /** The pages of the panel, which holds the page edits until the document is written. */
+            pdfThumbnailViewer?: {
+                hasStructuralChanges(): boolean;
+                /** The arguments for `pdfDocument.extractPages()`. */
+                getStructuralChanges(): { pageInfos: object[]; copyLevels: Int32Array | null };
+            };
             pdfLinkService: {
                 goToDestination(dest: PdfJsDestination);
             };
             eventBus: {
-                on(event: string, listener: (...args: any[]) => void, options?: { once?: boolean }): void;
+                on(event: string, listener: (...args: any[]) => void, options?: { once?: boolean; signal?: AbortSignal }): void;
                 dispatch(event: string, data?: any): void;
             };
             findBar?: {

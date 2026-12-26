@@ -15,6 +15,8 @@ export const NOTE_TYPE_ICONS = {
     search: "bx bx-file-find",
     relationMap: "bx bx-shape-polygon",
     book: "bx bx-book",
+    folder: "bx bx-folder",
+    space: "bx bx-planet",
     noteMap: "bx bxs-network-chart",
     mermaid: "bx bx-selection",
     canvas: "bx bx-chalkboard",
@@ -235,14 +237,13 @@ export const MEETING_RECORDING_ICON = "bx bx-conversation";
  * result into HTML without escaping it.
  */
 export function getNoteIcon({
-    noteId, type, mime, iconClass, workspaceIconClass, isFolder, getLabelValue, pluginIcon
+    noteId, type, mime, iconClass, workspaceIconClass, getLabelValue, pluginIcon
 }: {
     noteId: string;
     type: NoteType;
     mime: string;
     iconClass: string | undefined;
     workspaceIconClass: string | undefined;
-    isFolder: () => boolean;
     /** One of the note's labels, inherited ones included, as every note entity resolves them. */
     getLabelValue: (name: string) => string | null;
     /** The icon that an installed plugin gives to notes of this MIME type, for a note of type `plugin`. */
@@ -258,8 +259,6 @@ export function getNoteIcon({
     if (noteId === "_share") {
         return "bx bx-share-alt";
     } else if (type === "text") {
-        // A place on a map is written onto a note deliberately, so it outranks the folder icon the
-        // note picks up from having children.
         if (getLabelValue(GEO_LOCATION_ATTRIBUTE) || getLabelValue(MAP_POSITION_ATTRIBUTE)) {
             return GEO_MARKER_ICON;
         }
@@ -276,9 +275,6 @@ export function getNoteIcon({
         }
         if (getEventStartDate(getLabelValue)) {
             return CALENDAR_EVENT_ICON;
-        }
-        if (isFolder()) {
-            return "bx bx-folder";
         }
         return "bx bx-note";
     } else if (isHandwritingNote(type, mime)) {
@@ -505,8 +501,8 @@ export function getContentRendererGroup(kind: string) {
 const MARKDOWN_MIME_TYPES = [ "text/markdown", "text/x-markdown", "text/x-gfm" ];
 
 const FULL_WIDTH_NOTE_TYPES = [
-    "code", "image", "mermaid", "book", "render", "canvas", "webView", "noteMap", "relationMap",
-    "mindMap", "spreadsheet"
+    "code", "image", "mermaid", "book", "folder", "space", "render", "canvas", "webView", "noteMap",
+    "relationMap", "mindMap", "spreadsheet"
 ];
 
 function getFileMimeIcon(mime: string): string {

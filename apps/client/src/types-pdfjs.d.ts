@@ -103,11 +103,45 @@ interface PdfViewerPageRotationMessage extends WithLoad {
 
 interface PdfDocumentModifiedMessage extends WithContext {
     type: "pdfjs-viewer-document-modified";
+    /** Whether pages or their text were changed since the frame loaded. */
+    hasPageEdits: boolean;
+}
+
+/** The text of the text editor in the viewer, posted with `trilium-text-editor-labels`. */
+interface PdfTextEditorLabels {
+    editText: string;
+    loading: string;
+    saving: string;
+    hint: string;
+    cannotEdit: string;
+    failed: string;
+    overflow: string;
+    /** `%s` stands for the characters. */
+    unsupportedCharacters: string;
+    fontSize: string;
+    bold: string;
+    italic: string;
+    color: string;
+    undo: string;
+    redo: string;
+    done: string;
+    addBlankPage: string;
+}
+
+/**
+ * The page editor of an editable viewer opened or closed: its _Pages_ panel, or the mode that edits
+ * the text of the document.
+ */
+interface PdfViewerPageEditorMessage extends WithLoad {
+    type: "pdfjs-viewer-page-editor";
+    isOpen: boolean;
 }
 
 interface PdfDocumentBlobResultMessage extends WithContext {
     type: "pdfjs-viewer-blob";
     data: Uint8Array<ArrayBufferLike>;
+    /** Whether the pages differ from those of the document that the frame loaded. */
+    hasPageEdits: boolean;
 }
 
 interface PdfSaveViewHistoryMessage extends WithContext {
@@ -212,5 +246,6 @@ type PdfMessageEvent = MessageEvent<
     | PdfViewerLayersMessage
     | PdfViewerAnnotationsMessage
     | PdfDocumentBlobResultMessage
+    | PdfViewerPageEditorMessage
     | PdfViewerTocBuildMessage
 >;

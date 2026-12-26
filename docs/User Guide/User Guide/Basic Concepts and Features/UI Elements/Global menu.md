@@ -7,6 +7,10 @@ The global menu configures the current window (zoom, keeping the window on top),
 
 See [Vertical and horizontal layout](Vertical%20and%20horizontal%20layout.md) since the position of the global menu is changed based on which layout has been selected.
 
+## Launchers
+
+In the compact layout, the menu starts with the launchers of the <a class="reference-link" href="Launch%20Bar.md">Launch Bar</a>, such as the calendar, the bookmarks and the note map.
+
 ## Reminders
 
 _Reminders_, right after _Deleted notes_, opens the <a class="reference-link" href="../Notifications/Reminder%20list.md">Reminder list</a> in a new tab. On mobile, it is the fourth card at the top of the menu.
@@ -16,7 +20,7 @@ _Reminders_, right after _Deleted notes_, opens the <a class="reference-link" hr
 The _Theme_ submenu changes the look of the application without opening the <a class="reference-link" href="Options.md">Options</a>. A check mark at the end of a row shows the active choice. The submenu is not shown on mobile; change the theme from <a class="reference-link" href="Options.md">Options</a> → _Appearance_ there.
 
 *   Under _Color scheme_, choose _System_ to follow the light or dark mode of the operating system, or _Light_ or _Dark_ to use one regardless.
-*   Under _Theme_, choose _Modern_ (the default theme) or one of the custom themes, each shown with the icon of its note. Switching to _Modern_ keeps the current color scheme.
+*   Under _Theme_, choose _Modern_, _Black_ (the default theme) or one of the custom themes, each shown with the icon of its note. Switching to _Modern_ keeps the current color scheme.
 
 A custom theme brings its own colors, so the color schemes are unavailable while one is active. The legacy theme is not listed; select it from <a class="reference-link" href="Options.md">Options</a> → _Appearance_ instead.
 

@@ -7,12 +7,13 @@ import type FNote from "../entities/fnote.js";
 import type { MenuCommandItem, MenuItem, MenuItemBadge, MenuSeparatorItem } from "../menus/context_menu.js";
 import type { TreeCommandNames } from "../menus/tree_context_menu.js";
 import { isExperimentalFeatureEnabled } from "./experimental_features.js";
-import { getNotePresetItems } from "./note_presets.js";
+import { getNotePresetItem, getNotePresetItems } from "./note_presets.js";
 import { pluginNoteTypeMappings } from "../plugins/plugins.js";
 import froca from "./froca.js";
 import { t } from "./i18n.js";
 import mimeTypes from "./mime_types.js";
 import server from "./server.js";
+import toast from "./toast.js";
 import { escapeHtml } from "./utils.js";
 
 export interface NoteTypeMapping {
@@ -43,6 +44,7 @@ export const NOTE_TYPES: NoteTypeMapping[] = [
 
     // Text notes group
     { type: "book", mime: "", title: t("note_types.book"), icon: "bx-book" },
+    { type: "folder", mime: "", title: t("note_types.folder"), icon: "bx-folder" },
 
     // Graphic notes
     { type: "canvas", mime: "application/json", title: t("note_types.canvas"), icon: "bx-chalkboard" },
@@ -70,6 +72,8 @@ export const NOTE_TYPES: NoteTypeMapping[] = [
     { type: "file", title: t("note_types.file"), reserved: true },
     { type: "image", title: t("note_types.image"), reserved: true },
     { type: "launcher", mime: "", title: t("note_types.launcher"), reserved: true },
+    // Created by `createSpace()`, as it goes only to the top level.
+    { type: "space", mime: "", title: t("note_types.space"), icon: "bx-planet", reserved: true },
     // Stands for the note types of plugins that are not installed; `pluginNoteTypeMappings` holds the installed ones.
     { type: "plugin", title: t("note_types.plugin"), icon: "bx-extension", reserved: true }
 ];
@@ -87,6 +91,51 @@ export function findNoteTypeMapping(type: string, mime?: string | null) {
         : mime && isMarkdownMime(mime) ? MARKDOWN_NOTE_TYPE_MIME
             : "text/plain";
     return NOTE_TYPES.find((nt) => nt.type === "code" && nt.mime === entryMime);
+}
+
+/** What the note is, for a list to name it: its note type, or `PDF` for a PDF file. */
+export function getNoteTypeTitle(note: FNote) {
+    if (note.type === "file" && note.mime === "application/pdf") return t("note_types.pdf");
+    return findNoteTypeMapping(note.type, note.mime)?.title ?? "";
+}
+
+/** Whether the note can become a folder without losing anything but its look. */
+export function canBecomeFolder(note: FNote) {
+    return note.noteId !== "root" && !note.noteId.startsWith("_")
+        && (note.type === "text" || note.type === "space" || (note.type === "book" && isPlainCollection(note)));
+}
+
+export function convertToFolders(notes: FNote[]) {
+    return convertNotes(notes, "folder");
+}
+
+/**
+ * Turns notes into folders or spaces. A note with text of its own stays as it is, since neither
+ * shows any.
+ */
+export async function convertNotes(notes: FNote[], type: "folder" | "space") {
+    const kept: FNote[] = [];
+    for (const note of notes) {
+        const content = note.type === "text" ? (await note.getBlob())?.content ?? "" : "";
+        if (note.isProtected || !isEmptyHtml(content)) {
+            kept.push(note);
+            continue;
+        }
+        await server.put(`notes/${note.noteId}/type`, { type, mime: "" });
+    }
+    if (kept.length > 0) {
+        toast.showMessage(t("folder.kept_notes", { count: kept.length }), 6000, "bx bx-info-circle");
+    }
+}
+
+/** Whether a collection lists its notes and nothing else, unlike a board or a calendar. */
+function isPlainCollection(note: FNote) {
+    return [ "list", "grid" ].includes(note.getLabelValue("viewType") ?? "grid");
+}
+
+function isEmptyHtml(html: string) {
+    const { body } = new DOMParser().parseFromString(html, "text/html");
+    return !body.textContent?.trim() && !body.querySelector("img, table, figure, hr, section, input, iframe, video, audio, svg");
 }
 
 /**
@@ -283,6 +332,7 @@ function buildNoteTypeItems(data: NoteTypeData, command?: TreeCommandNames) {
         if (groupItems.length === 0) continue;
         if (items.length > 0) items.push(SEPARATOR);
         items.push(...groupItems);
+        if (group === DOCUMENT_GROUP) items.push(getNotePresetItem("pdf", command));
     }
     items.push(...withLeading(SEPARATOR, blankTypes.filter((blankType) => blankType.type === "plugin")));
 
@@ -306,12 +356,19 @@ function buildNoteTypeItems(data: NoteTypeData, command?: TreeCommandNames) {
     return items;
 }
 
+/** The documents, which a PDF joins: it is a file rather than a blank note type. */
+const DOCUMENT_GROUP: Pick<NoteTypeMapping, "type" | "mime">[] = [
+    { type: "text" }, { type: "code", mime: MARKDOWN_NOTE_TYPE_MIME }, { type: "code", mime: "text/plain" },
+    { type: "spreadsheet" }, { type: "llmChat" }
+];
+
 /**
  * How the menus order and group the blank note types, each group set apart by a separator. The
  * last group opens from the "More" submenu. A note type in none of them is not offered.
  */
 const MENU_GROUPS: Pick<NoteTypeMapping, "type" | "mime">[][] = [
-    [ { type: "text" }, { type: "code", mime: MARKDOWN_NOTE_TYPE_MIME }, { type: "code", mime: "text/plain" }, { type: "spreadsheet" }, { type: "llmChat" } ],
+    [ { type: "folder" } ],
+    DOCUMENT_GROUP,
     [ { type: "canvas" }, { type: "code", mime: HANDWRITING_MIME }, { type: "mermaid" }, { type: "mindMap" }, { type: "relationMap" } ]
 ];
 const MORE_GROUP: Pick<NoteTypeMapping, "type" | "mime">[] = [

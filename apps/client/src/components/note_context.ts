@@ -563,7 +563,8 @@ class NoteContext extends Component implements EventListener<"entitiesReloaded">
             return false;
         }
 
-        if (note.type === "search") {
+        // These list their notes themselves.
+        if ([ "search", "folder", "space" ].includes(note.type)) {
             return false;
         }
 

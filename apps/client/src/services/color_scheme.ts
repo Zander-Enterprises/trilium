@@ -1,3 +1,5 @@
+import { getMonochromeTheme } from "@triliumnext/commons/src/lib/monochrome_themes.js";
+
 export type ColorScheme = "system" | "light" | "dark";
 
 /** Order the color-scheme switcher cycles through on each click. */
@@ -16,9 +18,10 @@ export const THEME_FAMILY_SCHEMES: Record<string, Record<ColorScheme, string>> =
 };
 
 export interface ResolvedColorScheme {
-    /** The theme family key, or `null` for a custom theme that has no color-scheme variants. */
+    /** The theme family key, or `null` for a theme that has no color-scheme variants. */
     family: string | null;
     scheme: ColorScheme;
+    /** Whether the theme has no color-scheme variants: a custom or a monochrome theme. */
     isCustom: boolean;
 }
 
@@ -30,12 +33,12 @@ export function resolveColorScheme(theme: string | null | undefined): ResolvedCo
             }
         }
     }
-    return { family: null, scheme: "system", isCustom: true };
+    return { family: null, scheme: getMonochromeTheme(theme)?.scheme ?? "system", isCustom: true };
 }
 
 /**
  * Returns the `theme` value for the next color scheme in the cycle, keeping the current family.
- * Returns `null` when the theme is custom and therefore has no color-scheme variants to cycle through.
+ * Returns `null` when the theme is custom or monochrome and therefore has no color-scheme variants to cycle through.
  */
 export function getNextColorSchemeTheme(theme: string | null | undefined): string | null {
     const { family, scheme } = resolveColorScheme(theme);

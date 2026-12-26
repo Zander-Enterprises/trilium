@@ -1,4 +1,5 @@
 import { KeyboardActionNames } from "@triliumnext/commons";
+import { MONOCHROME_THEMES } from "@triliumnext/commons/src/lib/monochrome_themes.js";
 import { ComponentChildren } from "preact";
 import { useContext, useRef, useState } from "preact/hooks";
 
@@ -39,6 +40,7 @@ export default function GlobalMenuItems() {
     const mobileActions = [
         commandAction("searchNotes", "bx bx-search", t("global_menu.search_notes")),
         commandAction("showRecentChanges", "bx bx-history", t("recent_changes.title")),
+        commandAction("showArchive", "bx bx-archive", t("archive.title")),
         commandAction("showDeletedNotes", "bx bx-trash-alt", t("global_menu.show_deleted_notes")),
         commandAction("showReminderList", "bx bx-alarm-exclamation", t("global_menu.reminders"))
     ];
@@ -49,6 +51,7 @@ export default function GlobalMenuItems() {
         ) : <>
             <MenuItem command="openNewWindow" icon="bx bx-window-open" text={t("global_menu.open_new_window")} />
             <MenuItem command="showDeletedNotes" icon="bx bx-trash-alt" text={t("global_menu.show_deleted_notes")} />
+            <KeyboardActionMenuItem command="showArchive" icon="bx bx-archive" text={t("archive.title")} />
             <KeyboardActionMenuItem
                 command="showReminderList" icon="bx bx-alarm-exclamation" text={t("global_menu.reminders")}
             />
@@ -121,6 +124,17 @@ function ThemeMenu() {
             >
                 {t("theme.modern_themes")}
             </FormListItem>
+            {MONOCHROME_THEMES.map(({ id, icon }) => (
+                <FormListItem
+                    key={id}
+                    icon={icon}
+                    checkable
+                    checked={theme === id}
+                    onClick={() => void setTheme(id)}
+                >
+                    {t(`theme.${id}`)}
+                </FormListItem>
+            ))}
             {userThemes.map((userTheme) => (
                 <FormListItem
                     key={userTheme.val}

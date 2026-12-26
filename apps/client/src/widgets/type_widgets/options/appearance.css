@@ -59,6 +59,16 @@
             padding: 4px 0;
             gap: 4px;
         }
+
+        &.compact {
+            justify-content: space-between;
+            margin-bottom: 4px;
+            background: none;
+
+            .tn-icon {
+                font-size: 9px;
+            }
+        }
     }
 
     .main-area {
@@ -67,13 +77,19 @@
         min-height: 0;
     }
 
+    &.compact .tree-pane {
+        width: 52px;
+    }
+
     .tree-pane {
+        display: flex;
+        flex-direction: column;
         width: 40px;
         flex-shrink: 0;
         padding: 8px 4px;
 
         .tree-content {
-            height: 100%;
+            flex: 1;
             background: repeating-linear-gradient(
                 180deg,
                 var(--main-text-color) 0px,

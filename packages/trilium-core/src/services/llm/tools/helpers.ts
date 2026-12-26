@@ -27,7 +27,7 @@ const CONTENT_PREVIEW_SIZE_THRESHOLD = 10_000;
  * be an SVG ({@link getSvgImageError}).
  */
 export const LLM_NOTE_TYPES = [
-    "text", "code", "render", "book", "mermaid", "canvas", "webView", "relationMap", "search", "mindMap", "image"
+    "text", "code", "render", "book", "folder", "space", "mermaid", "canvas", "webView", "relationMap", "search", "mindMap", "image"
 ] as const;
 
 export const SVG_MIME = "image/svg+xml";

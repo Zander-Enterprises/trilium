@@ -10,7 +10,7 @@ import noteService from "./notes.js";
 import { getSql } from "./sql/index.js";
 
 describe("Tree (real DB)", () => {
-    function createNote(parentNoteId: string, title: string, type: "text" | "launcher" = "text") {
+    function createNote(parentNoteId: string, title: string, type: "text" | "launcher" | "folder" | "space" = "text") {
         return getContext().init(() => noteService.createNewNote({
             parentNoteId, title, content: type === "text" ? "<p></p>" : "", type
         }));
@@ -36,6 +36,16 @@ describe("Tree (real DB)", () => {
         expect(tree.validateParentChild("_lbBookmarks", child.noteId).success).toBe(true);
         // A missing child cannot close a cycle.
         expect(tree.validateParentChild("root", "missingNote123").success).toBe(true);
+    });
+
+    it("keeps a space at the top level", () => {
+        const { note: folder } = createNote("root", "space-folder", "folder");
+        const { note: space } = createNote("root", "space", "space");
+        expect(tree.validateParentChild(folder.noteId, space.noteId).success).toBe(false);
+        expect(tree.validateParentChild("_lbBookmarks", space.noteId).success).toBe(true);
+        expect(tree.validateParentChild(space.noteId, folder.noteId).success).toBe(true);
+        const branch = space.getParentBranches()[0];
+        expect(tree.validateParentChild("root", space.noteId, branch.branchId).success).toBe(true);
     });
 
     it("throws when sorting a missing note and ignores it when sorting if needed", () => {
