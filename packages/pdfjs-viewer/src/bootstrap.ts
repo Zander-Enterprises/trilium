@@ -1,6 +1,7 @@
 import interceptPersistence from "./persistence";
 import { setupPositionTracking } from "./position";
 import { setupTocBuild } from "./toc";
+import { announceModified, hasPageEdits, serializeDocument, setupPageEditing } from "./page_editing";
 import { setupPdfPages } from "./pages";
 import { setupPdfAttachments } from "./attachments";
 import { setupPdfLayers } from "./layers";
@@ -32,7 +33,8 @@ export async function main() {
     document.body.classList.toggle("read-only-document", !isEditable);
     document.body.classList.toggle("no-toolbar", hideToolbar);
 
-    if (urlParams.get("sidebar") === "0") {
+    // An editable viewer keeps the panel of pdf.js, which it uses to edit the pages.
+    if (urlParams.get("sidebar") === "0" && !isEditable) {
         hideSidebar();
     }
 
@@ -75,13 +77,22 @@ export async function main() {
     app.eventBus.on("documenterror", () => postLoadState("pdfjs-viewer-document-error"));
 
     if (isEditable) {
+        setupPageEditing(app);
+        // Adding a file in the page editor loads another document in the same frame. The
+        // listeners bound to one document are replaced, while the others read the current one.
+        let saveListeners: AbortController | undefined;
         app.eventBus.on("documentloaded", () => {
-            manageSave();
+            const isFirstDocument = !saveListeners;
+            saveListeners?.abort();
+            saveListeners = new AbortController();
+            manageSave(saveListeners.signal);
+            // Must be after manageSave() so we chain onto its onSetModified
+            setupAnnotationLiveUpdates(saveListeners.signal);
+            if (!isFirstDocument) return;
+
             setupPdfPages();
             setupPdfAttachments();
             setupPdfLayers();
-            // Must be after manageSave() so we chain onto its onSetModified
-            setupAnnotationLiveUpdates();
         });
     }
     await app.initializedPromise;
@@ -126,6 +137,12 @@ export function configurePdfViewerOptions() {
             window.PDFViewerApplicationOptions.set("enableHighlightFloatingButton", true);
             window.PDFViewerApplicationOptions.set("enableComment", true);
             window.PDFViewerApplicationOptions.set("enableSignatureEditor", true);
+            if (urlParams.get("editable") === "1") {
+                window.PDFViewerApplicationOptions.set("enableSplitMerge", true);
+                window.PDFViewerApplicationOptions.set("enableMerge", true);
+                // Closed at first, whatever the document or the view history asks for.
+                window.PDFViewerApplicationOptions.set("sidebarViewOnLoad", 0);
+            }
             if (locale) {
                 window.PDFViewerApplicationOptions.set("localeProperties", { lang: locale });
             }
@@ -153,7 +170,8 @@ export function hideSidebar() {
     }
 }
 
-export function manageSave() {
+/** Reports the changes of the current document and answers its saves, until `signal` aborts. */
+export function manageSave(signal?: AbortSignal) {
     const app = window.PDFViewerApplication;
     const storage = app.pdfDocument.annotationStorage;
     let pointerDown = false;
@@ -219,14 +237,6 @@ export function manageSave() {
         announceModified();
     }
 
-    function announceModified() {
-        window.parent.postMessage({
-            type: "pdfjs-viewer-document-modified",
-            ntxId: window.TRILIUM_NTX_ID,
-            noteId: window.TRILIUM_NOTE_ID
-        } satisfies PdfDocumentModifiedMessage, window.location.origin);
-    }
-
     window.addEventListener("message", async (event) => {
         if (event.origin !== window.location.origin) return;
 
@@ -235,22 +245,24 @@ export function manageSave() {
             // An in-progress edit (e.g. an uncommitted ink drawing session) is not part of
             // annotationStorage yet and would be silently dropped by saveDocument().
             commitPendingAnnotationEdits(pointerDown);
-            const data = await app.pdfDocument.saveDocument();
+            const isPageEdit = hasPageEdits();
+            const data = await serializeDocument(app);
             window.parent.postMessage({
                 type: "pdfjs-viewer-blob",
                 data,
+                hasPageEdits: isPageEdit,
                 ntxId: window.TRILIUM_NTX_ID,
                 noteId: window.TRILIUM_NOTE_ID
             } satisfies PdfDocumentBlobResultMessage, window.location.origin);
         }
-    });
+    }, { signal });
 
     (app.pdfDocument.annotationStorage as any).onSetModified = () => {
         reportIfChanged();
     };  // works great for most cases, including forms.
     app.eventBus.on("switchannotationeditorparams", () => {
         reportIfChanged();
-    });
+    }, { signal });
     // Catches deletions of existing annotations, undo/redo, and comment deletion
     // which don't trigger onSetModified or switchannotationeditorparams.
     // Only trigger when there are actual unsaved changes, not on selection.
@@ -258,7 +270,7 @@ export function manageSave() {
         if (details.hasSomethingToUndo) {
             onChange();
         }
-    });
+    }, { signal });
 
     // While an annotation editing tool is active, most edits leave no observable trace:
     // only the first stroke of an ink drawing session flips hasSomethingToUndo — later
@@ -272,7 +284,7 @@ export function manageSave() {
     window.addEventListener("pointerdown", (event) => {
         pointerDown = true;
         pointerDownOnPage = isOnPage(event);
-    }, { capture: true });
+    }, { capture: true, signal });
     const onPointerEnd = (event: Event) => {
         pointerDown = false;
         // Strokes are tracked window-wide by pdf.js, so they can end outside the page —
@@ -281,13 +293,13 @@ export function manageSave() {
             onChange();
         }
     };
-    window.addEventListener("pointerup", onPointerEnd, { capture: true });
-    window.addEventListener("pointercancel", onPointerEnd, { capture: true });
+    window.addEventListener("pointerup", onPointerEnd, { capture: true, signal });
+    window.addEventListener("pointercancel", onPointerEnd, { capture: true, signal });
     window.addEventListener("keyup", (event) => {
         if (isOnPage(event) && isAnnotationEditingActive()) {
             onChange();
         }
-    }, { capture: true });
+    }, { capture: true, signal });
 }
 
 export function manageParentCommands() {

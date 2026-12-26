@@ -19,6 +19,7 @@ const historyStore = vi.hoisted(() => vi.fn());
 const saveOptions = vi.hoisted(() => ({ current: null as null | {
     getData(): unknown; onContentChange(blob: unknown): void;
     dataSaved(blob: Blob, answer?: { blobId?: string }): void;
+    replaceWithoutRevision(blob: Blob): boolean;
 } }));
 /** The Trilium event handlers the component registered, by event name. */
 const eventHandlers = vi.hoisted(() => new Map<string, (data: any) => unknown>());
@@ -165,6 +166,13 @@ function fromViewer(data: Record<string, unknown>) {
 /** The same message, addressed to this viewer. */
 function fromThisViewer(data: Record<string, unknown>) {
     fromViewer({ noteId: "note-1", ntxId: "ntx-1", ...data });
+}
+
+/** Asks the viewer for the bytes of a save, which it answers with or without page edits. */
+async function requestSave(hasPageEdits: boolean) {
+    const bytes = saveOptions.current?.getData();
+    fromThisViewer({ type: "pdfjs-viewer-blob", data: new Uint8Array([ 1 ]), hasPageEdits });
+    return await bytes as Blob;
 }
 
 /** The frame of the viewer, whose data attributes hold its URL and its load token. */
@@ -666,6 +674,47 @@ describe("PdfPreview", () => {
         act(() => render(null, container));
         expect(options?.getData()).toBeUndefined();
         expect(() => options?.onContentChange({ blobId: "blobC" })).not.toThrow();
+    });
+
+    it("keeps a revision before the first save of page edits, and none for annotations", async () => {
+        const annotated = await requestSave(false);
+        expect(saveOptions.current?.replaceWithoutRevision(annotated)).toBe(true);
+
+        const edited = await requestSave(true);
+        expect(saveOptions.current?.replaceWithoutRevision(edited)).toBe(false);
+        // A save that failed is retried, and still needs its revision.
+        expect(saveOptions.current?.replaceWithoutRevision(edited)).toBe(false);
+
+        saveOptions.current?.dataSaved(edited, { blobId: "blobB" });
+        const editedAgain = await requestSave(true);
+        expect(saveOptions.current?.replaceWithoutRevision(editedAgain)).toBe(true);
+    });
+
+    it("loads the saved document once the page editor closes, if its pages were edited", async () => {
+        const { loadToken } = frame().dataset;
+        const closeEditor = () => act(async () => {
+            fromThisLoad({ type: "pdfjs-viewer-page-editor", isOpen: false });
+        });
+        await closeEditor();
+        expect(frame().dataset.loadToken).toBe(loadToken);
+
+        const edited = await requestSave(true);
+        act(() => fromThisLoad({ type: "pdfjs-viewer-page-editor", isOpen: true }));
+        spacedUpdate.updateNowIfNecessary.mockImplementationOnce(async () => {
+            saveOptions.current?.dataSaved(edited, { blobId: "blobB" });
+        });
+        await closeEditor();
+        expect(frame().dataset.loadToken).not.toBe(loadToken);
+        expect(frame().dataset.pdfUrl).toContain("blobId=blobB");
+
+        // A save that fails leaves the edits in the frame.
+        const nextToken = frame().dataset.loadToken;
+        act(() => fromThisLoad({ type: "pdfjs-viewer-page-editor", isOpen: true }));
+        saveOptions.current?.dataSaved(await requestSave(true), { blobId: "blobC" });
+        spacedUpdate.updateNowIfNecessary.mockRejectedValueOnce(new Error("offline"));
+        await closeEditor();
+        expect(spacedUpdate.updateNowIfNecessary).toHaveBeenCalledTimes(2);
+        expect(frame().dataset.loadToken).toBe(nextToken);
     });
 
     it("flushes pending edits before a download, and only for its own context", async () => {

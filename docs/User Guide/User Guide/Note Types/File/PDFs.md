@@ -9,6 +9,7 @@ Since v0.102.0, PDFs will be rendered using Trilium's built-in PDF viewer, which
 
 *   The last page viewed and scroll position is maintained in between restarts or note navigations.
 *   Annotations (text, highlights) as well as comments. These are saved automatically.
+*   Pages can be moved, copied, deleted, exported and added from another PDF.
 *   Forms can be filled.
 *   Can be printed or downloaded.
 *   Can be saved as a [template](../../Advanced%20Usage/Templates.md) and the content of the PDF will be copied over to the new note. This is especially useful in combination with annotations or filled forms.
@@ -66,6 +67,23 @@ Since modifications are automatically saved, there's no need to manually save th
 The benefit of “baked-in annotations” is that they are also accessible if downloading (for external use outside Trilium) or sharing the note.
 
 The downside is that the entire PDF needs to be sent back to the server, which can slow down performance for larger documents. If you encounter any issues from this system, feel free to [report it](../../Troubleshooting/Reporting%20issues.md).
+
+## Editing pages
+
+The pages of a PDF can be rearranged without leaving Trilium. Press the first button on the left side of the PDF toolbar to open the _Pages_ panel, which shows a thumbnail of each page:
+
+*   To move a page, drag its thumbnail to another place.
+*   To copy, cut or delete pages, check them and use the _Manage_ menu. After a copy or a cut, buttons to paste the pages appear between the thumbnails.
+*   To save some of the pages as a file of their own, check them and select _Export selected…_ in the _Manage_ menu.
+*   To add the pages of another PDF, press the _+_ button and pick the file. They are inserted after the current page.
+
+An _Undo_ button appears after a cut or a deletion. The changes are saved automatically, like annotations. Pages that were cut are saved as removed only once they are pasted or the message at the top of the panel is dismissed.
+
+Before the first change to the pages is saved, Trilium keeps the previous version of the PDF in the <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notes/Note%20Revisions.md">Note Revisions</a>, so deleted pages can be recovered from there.
+
+Once the panel is closed, the PDF is loaded again for the table of contents and the <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/UI%20Elements/Right%20Sidebar.md">Right Sidebar</a> to match the new pages. An existing link to a page keeps its page number, so it can point at another page afterwards.
+
+Pages cannot be edited if the note is marked as <a class="reference-link" href="../../Basic%20Concepts%20and%20Features/Notes/Read-Only%20Notes.md">Read-Only Notes</a>. The original text of a PDF cannot be changed either; it is only possible to add text on top of it, as an annotation.
 
 ## Linking to a heading
 

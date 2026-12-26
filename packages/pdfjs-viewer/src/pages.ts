@@ -1,3 +1,5 @@
+import { getPageCount } from "./page_editing";
+
 export function setupPdfPages() {
     const app = window.PDFViewerApplication;
 
@@ -5,6 +7,8 @@ export function setupPdfPages() {
     app.eventBus.on("pagesinit", () => {
         sendPageInfo();
     });
+
+    app.eventBus.on("pagesedited", () => sendPageInfo());
 
     // Also send immediately if document is already loaded
     if (app.pdfDocument && app.pdfViewer) {
@@ -43,8 +47,9 @@ function sendPageInfo() {
 
     window.parent.postMessage({
         type: "pdfjs-viewer-page-info",
-        totalPages: app.pdfDocument.numPages,
-        currentPage: app.pdfViewer.currentPageNumber,
+        totalPages: getPageCount(app),
+        // pdf.js has no current page while it moves the pages, and reports the new one after.
+        currentPage: Math.max(app.pdfViewer.currentPageNumber, 1),
         ntxId: window.TRILIUM_NTX_ID,
         noteId: window.TRILIUM_NOTE_ID,
         loadToken: window.TRILIUM_LOAD_TOKEN

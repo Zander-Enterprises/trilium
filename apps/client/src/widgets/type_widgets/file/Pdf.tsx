@@ -65,6 +65,10 @@ interface PdfLoad extends PdfReading {
     isUnavailable: boolean;
     /** The blob that the viewer shows: the load's, then the blob of each own save. */
     renderedBlobId: string;
+    /** Whether an own save stored page edits, after a revision of the document before them. */
+    hasSavedPageEdits: boolean;
+    /** Whether the page editor, the _Pages_ panel of the viewer, is open. */
+    isPageEditorOpen: boolean;
     /**
      * What the load published for the sidebar. `NoteContext.setNote()` clears the context data
      * when the pane leaves the note, and a viewer kept mounted does not send its data again, so
@@ -98,8 +102,8 @@ export default function PdfPreview({ note, blob, componentId, noteContext, isVis
     const [ , setLoadCount ] = useState(0);
     /** The blobs of the loads that failed in a row. */
     const failedLoadsRef = useRef<string[]>([]);
-    /** The token of the load when the viewer was asked for the bytes of each save. */
-    const saveLoadsRef = useRef(new WeakMap<Blob, string>());
+    /** The load that the viewer was asked for the bytes of each save in, and what they hold. */
+    const savesRef = useRef(new WeakMap<Blob, { load: PdfLoad | null; hasPageEdits: boolean }>());
     const tocBuild = useTocBuild(iframeRef, getTocUrl("notes", note.noteId), !!note.isProtected);
 
     function publish<K extends PdfContextDataKey>(key: K, value: NoteContextDataMap[K]) {
@@ -258,12 +262,12 @@ export default function PdfPreview({ note, blob, componentId, noteContext, isVis
                     reject(new Error("Timeout while waiting for blob response"));
                 }, 10_000);
 
-                const loadToken = loadRef.current?.token ?? "";
+                const load = loadRef.current;
                 const onMessageReceived = (event: PdfMessageEvent) => {
                     if (event.data.type !== "pdfjs-viewer-blob") return;
                     if (event.data.noteId !== note.noteId || event.data.ntxId !== noteContext.ntxId) return;
                     const blob = new Blob([event.data.data as Uint8Array<ArrayBuffer>], { type: note.mime });
-                    saveLoadsRef.current.set(blob, loadToken);
+                    savesRef.current.set(blob, { load, hasPageEdits: event.data.hasPageEdits });
 
                     clearTimeout(timeout);
                     window.removeEventListener("message", onMessageReceived);
@@ -286,7 +290,9 @@ export default function PdfPreview({ note, blob, componentId, noteContext, isVis
         dataSaved(savedData, answer) {
             // A save that completes after the viewer loaded another document changes nothing.
             const current = loadRef.current;
-            if (!current || saveLoadsRef.current.get(savedData) !== current.token) return;
+            const save = savesRef.current.get(savedData);
+            if (!current || save?.load !== current) return;
+            current.hasSavedPageEdits ||= save.hasPageEdits;
             tocBuild.onSave(savedData);
             if (answer?.blobId) {
                 // The viewer made these bytes: the frame stays, and accepts the save's tag.
@@ -298,8 +304,27 @@ export default function PdfPreview({ note, blob, componentId, noteContext, isVis
                 publishTocDocument();
             }
         },
-        replaceWithoutRevision: true
+        // An annotation can be removed again, but a deleted page is only in an earlier revision.
+        replaceWithoutRevision(data) {
+            const save = savesRef.current.get(data);
+            return !save?.hasPageEdits || !!save.load?.hasSavedPageEdits;
+        }
     });
+
+    /**
+     * Loads the saved document once its edited pages are final, for the outline, the links and the
+     * sidebar to follow the new pages. The edits stay in the frame if the save fails.
+     */
+    async function finishPageEditing(current: PdfLoad) {
+        try {
+            await spacedUpdate.updateNowIfNecessary();
+        } catch {
+            return;
+        }
+        if (loadRef.current === current && !current.isPageEditorOpen && current.hasSavedPageEdits) {
+            startLoad(current.renderedBlobId);
+        }
+    }
 
     useEffect(() => {
         function handleMessage(event: PdfMessageEvent) {
@@ -451,6 +476,14 @@ export default function PdfPreview({ note, blob, componentId, noteContext, isVis
                     current.isConfirmed = true;
                     failedLoadsRef.current = [];
                     break;
+                case "pdfjs-viewer-page-editor": {
+                    const wasOpen = current.isPageEditorOpen;
+                    current.isPageEditorOpen = data.isOpen;
+                    if (wasOpen && !data.isOpen) {
+                        void finishPageEditing(current);
+                    }
+                    return;
+                }
                 case "pdfjs-viewer-document-error":
                     void recoverFromLoadError(current);
                     return;
@@ -559,7 +592,8 @@ function pdfReference(notePath: string, pageNumber: number, annotationId?: strin
 function createLoad(noteId: string, blobId: string, isEditable: boolean): PdfLoad {
     return {
         token: nextPdfLoadToken(), noteId, blobId, isEditable, isConfirmed: false,
-        isUnavailable: false, renderedBlobId: blobId, position: null, rotations: [],
+        isUnavailable: false, renderedBlobId: blobId, hasSavedPageEdits: false,
+        isPageEditorOpen: false, position: null, rotations: [],
         published: new Map()
     };
 }

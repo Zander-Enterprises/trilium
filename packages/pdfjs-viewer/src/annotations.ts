@@ -1,3 +1,5 @@
+import { getPageCount } from "./page_editing";
+
 // PDF annotation type constants (from PDF spec / pdfjs-dist AnnotationType)
 export const AnnotationType = {
     TEXT: 1,
@@ -75,7 +77,7 @@ export async function setupPdfAnnotations() {
  * Must be called AFTER manageSave() so we can chain onto the
  * onSetModified callback it installs.
  */
-export function setupAnnotationLiveUpdates() {
+export function setupAnnotationLiveUpdates(signal?: AbortSignal) {
     const app = window.PDFViewerApplication!;
     const storage = app.pdfDocument.annotationStorage;
 
@@ -94,18 +96,19 @@ export function setupAnnotationLiveUpdates() {
     };
 
     // Fires when editor properties change (e.g. color, thickness).
-    app.eventBus.on("annotationeditorparamschanged", debouncedRefresh);
+    app.eventBus.on("annotationeditorparamschanged", debouncedRefresh, { signal });
+    app.eventBus.on("pagesedited", debouncedRefresh, { signal });
 
     // Catches deletions, undo/redo, and comment deletion which
     // don't trigger onSetModified or annotationeditorparamschanged.
-    app.eventBus.on("editingstateschanged", debouncedRefresh);
+    app.eventBus.on("editingstateschanged", debouncedRefresh, { signal });
 }
 
 async function extractAndSendAnnotations() {
     const app = window.PDFViewerApplication;
     try {
         const storage = app.pdfDocument.annotationStorage;
-        const annotations = await extractFromDocument(app.pdfDocument);
+        const annotations = await extractFromDocument(app.pdfDocument, getPageCount(app));
         sendAnnotations([ ...applyEditorOverrides(annotations, storage), ...unsavedAnnotations(storage) ]);
     } catch (error) {
         console.error("Error extracting annotations:", error);
@@ -113,11 +116,12 @@ async function extractAndSendAnnotations() {
     }
 }
 
-async function extractFromDocument(pdfDocument: any): Promise<PdfAnnotationInfo[]> {
-    const numPages = pdfDocument.numPages;
+async function extractFromDocument(
+    pdfDocument: any, pageCount: number
+): Promise<PdfAnnotationInfo[]> {
     const annotations: PdfAnnotationInfo[] = [];
 
-    for (let i = 1; i <= numPages; i++) {
+    for (let i = 1; i <= pageCount; i++) {
         const page = await pdfDocument.getPage(i);
         const pageAnnotations = await page.getAnnotations({ intent: "display" });
 

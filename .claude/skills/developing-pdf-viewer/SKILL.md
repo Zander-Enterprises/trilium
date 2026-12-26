@@ -104,6 +104,15 @@ ls -l --time-style=+%H:%M packages/pdfjs-viewer/dist/web/custom.mjs
   settles, ends with the ready cache that either found, and fails at once on a load error. The
   cache, its ids and the formats beside PDF: the `working-with-toc-cache` skill.
 
+- **Page edits** (`page_editing.ts`): an editable viewer shows the _Pages_ panel of pdf.js, whose
+  moves, deletions, pastes and merges are not in `annotationStorage`. `serializeDocument()` writes
+  them with `extractPages()`, since `saveDocument()` ignores them, and `getPageCount()` is the live
+  count, as `pdfDocument.numPages` stays at that of the loaded document. Adding a file makes pdf.js
+  open the merged document in the same frame, so `documentloaded` fires again: a listener bound to
+  one document takes the `signal` of `bootstrap.ts`. `hasPageEdits` on `pdfjs-viewer-blob` makes the
+  first such save of a load keep a revision, and `pdfjs-viewer-page-editor` with `isOpen: false`
+  makes the client save and load the new blob.
+
 ## The viewer outlives the note it shows
 
 `NoteDetailWrapper` keeps each type widget mounted, hidden, while the pane shows a note of another

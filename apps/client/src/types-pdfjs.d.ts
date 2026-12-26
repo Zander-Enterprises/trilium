@@ -103,11 +103,21 @@ interface PdfViewerPageRotationMessage extends WithLoad {
 
 interface PdfDocumentModifiedMessage extends WithContext {
     type: "pdfjs-viewer-document-modified";
+    /** Whether pages were moved, deleted, pasted or added since the frame loaded. */
+    hasPageEdits: boolean;
+}
+
+/** The page editor, the _Pages_ panel of an editable viewer, opened or closed. */
+interface PdfViewerPageEditorMessage extends WithLoad {
+    type: "pdfjs-viewer-page-editor";
+    isOpen: boolean;
 }
 
 interface PdfDocumentBlobResultMessage extends WithContext {
     type: "pdfjs-viewer-blob";
     data: Uint8Array<ArrayBufferLike>;
+    /** Whether the pages differ from those of the document that the frame loaded. */
+    hasPageEdits: boolean;
 }
 
 interface PdfSaveViewHistoryMessage extends WithContext {
@@ -212,5 +222,6 @@ type PdfMessageEvent = MessageEvent<
     | PdfViewerLayersMessage
     | PdfViewerAnnotationsMessage
     | PdfDocumentBlobResultMessage
+    | PdfViewerPageEditorMessage
     | PdfViewerTocBuildMessage
 >;

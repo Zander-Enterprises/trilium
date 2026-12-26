@@ -341,7 +341,6 @@ input[type="color"] {
 }
 
 /* Permanently removed buttons */
-#viewsManagerToggleButton,
 #downloadButton,
 #secondaryDownload,
 #secondaryOpenFile,
@@ -407,7 +406,36 @@ input[type="color"] {
     }
 }
 
-#viewsManager {
+/* The other views of the panel are in the right sidebar of Trilium. */
+#viewsManager #viewsManagerSelector {
+    display: none !important;
+}
+
+:root #viewsManager {
+    --sidebar-bg-color: var(--tn-menu-background-color);
+    --sidebar-backdrop-filter: var(--tn-dropdown-backdrop-filter);
+    --header-bg: transparent;
+    --views-text-color: var(--tn-main-text-color);
+    --button-bg: var(--tn-hover-item-background-color);
+    --button-hover-bg: var(--tn-hover-item-background-color);
+    --button-active-bg: var(--tn-hover-item-background-color);
+    --button-focus-outline-color: var(--tn-input-focus-outline-color);
+    --indicator-color: var(--tn-main-text-color);
+    --multiple-dragging-text-color: var(--tn-main-background-color);
+    --status-actions-bg: transparent;
+    --status-undo-bg: var(--tn-hover-item-background-color);
+    --image-border-color: var(--tn-main-border-color);
+    --image-hover-border-color: var(--tn-muted-text-color);
+    --image-current-border-color: var(--tn-main-text-color);
+    --image-page-number-bg: var(--tn-menu-background-color-no-backdrop, var(--tn-main-background-color));
+    --image-current-page-number-fg: var(--tn-main-background-color);
+
+    border: 1px solid var(--tn-dropdown-border-color);
+    border-radius: var(--tn-dropdown-border-radius);
+    accent-color: var(--tn-main-text-color);
+}
+
+body.read-only-document :is(#viewsManagerToggleButton, #viewsManager) {
     display: none;
 }
 

@@ -278,7 +278,10 @@ describe("reporting the document as modified", () => {
 
         expect(viewer.messagesOfType("pdfjs-viewer-document-modified")).toHaveLength(2);
         expect(viewer.lastMessageOfType("pdfjs-viewer-document-modified"))
-            .toEqual({ type: "pdfjs-viewer-document-modified", noteId: "note-1", ntxId: "ntx-1" });
+            .toEqual({
+                type: "pdfjs-viewer-document-modified", hasPageEdits: false,
+                noteId: "note-1", ntxId: "ntx-1"
+            });
         // Without the reset pdf.js keeps reporting the same change on every later edit.
         expect(resetModified).toHaveBeenCalledTimes(2);
     });
