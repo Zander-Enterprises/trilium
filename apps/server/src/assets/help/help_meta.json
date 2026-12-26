@@ -145,7 +145,8 @@
             {"id":"_help_xhLVfLVOrFRw","title":"Reminders","type":"text","attributes":[{"type":"label","name":"docUrl","value":"https://docs.triliumnotes.org/user-guide/concepts/notifications/reminders"},{"type":"label","name":"iconClass","value":"bx bx-alarm"}]},
             {"id":"_help_vWEZkJqRG0Ma","title":"Reminder list","type":"text","attributes":[{"type":"label","name":"docUrl","value":"https://docs.triliumnotes.org/user-guide/concepts/notifications/reminder-list"},{"type":"label","name":"iconClass","value":"bx bx-alarm-exclamation"}]}
         ]},
-        {"id":"_help_YzMcWlCVeW09","title":"Active content","type":"text","attributes":[{"type":"label","name":"docUrl","value":"https://docs.triliumnotes.org/user-guide/concepts/active-content"},{"type":"label","name":"iconClass","value":"bx bxs-widget"}]}
+        {"id":"_help_YzMcWlCVeW09","title":"Active content","type":"text","attributes":[{"type":"label","name":"docUrl","value":"https://docs.triliumnotes.org/user-guide/concepts/active-content"},{"type":"label","name":"iconClass","value":"bx bxs-widget"}]},
+        {"id":"_help_61KZKTk43FEw","title":"Passwords","type":"text","attributes":[{"type":"label","name":"docUrl","value":"https://docs.triliumnotes.org/user-guide/concepts/passwords"},{"type":"label","name":"iconClass","value":"bx bx-key"}]}
     ]},
     {"id":"_help_s3YCWHBfmYuM","title":"Quick Start","type":"text","attributes":[{"type":"label","name":"docUrl","value":"https://docs.triliumnotes.org/user-guide/quick-start"},{"type":"label","name":"iconClass","value":"bx bx-run"}]},
     {"id":"_help_i6dbnitykE5D","title":"FAQ","type":"text","attributes":[{"type":"label","name":"docUrl","value":"https://docs.triliumnotes.org/user-guide/faq"},{"type":"label","name":"iconClass","value":"bx bx-question-mark"}]},

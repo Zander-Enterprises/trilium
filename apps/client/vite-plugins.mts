@@ -435,7 +435,8 @@ interface ShareThemeOptions {
 const PLUGIN_FRAME_ENTRIES: Record<string, string> = {
     "virtual:plugin-frame": join(import.meta.dirname, "src/plugins/frame/plugin_frame.tsx"),
     "virtual:plugin-highlight-frame": join(import.meta.dirname, "src/plugins/frame/plugin_highlight_frame.ts"),
-    "virtual:plugin-print-frame": join(import.meta.dirname, "src/plugins/frame/plugin_print_frame.ts")
+    "virtual:plugin-print-frame": join(import.meta.dirname, "src/plugins/frame/plugin_print_frame.ts"),
+    "virtual:password-frame": join(import.meta.dirname, "src/passwords/frame/password_frame.tsx")
 };
 
 /**

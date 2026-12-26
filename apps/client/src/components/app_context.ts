@@ -226,6 +226,7 @@ export type CommandMappings = {
     expandSubtree: ContextMenuCommandData;
     collapseSubtree: ContextMenuCommandData;
     showArchive: CommandData;
+    showPasswords: CommandData;
     sortChildNotes: ContextMenuCommandData;
     copyNoteLink: ContextMenuCommandData;
     copyNotePathToClipboard: ContextMenuCommandData;

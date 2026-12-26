@@ -26,6 +26,7 @@ import "./ContentWidget.css";
 import { t } from "../../services/i18n";
 import ArchivePage from "./archive";
 import BackendLog from "./code/BackendLog";
+import PasswordsPage from "./passwords";
 import ReminderList from "./reminder_list";
 import SpaceUsage from "./space_usage";
 
@@ -33,7 +34,7 @@ export type OptionPages = "_optionsAppearance" | "_optionsShortcuts" | "_options
     | "_optionsNotifications";
 
 /** The tool notes that a page of their own shows. */
-type ToolNotes = "_backendLog" | "_spaceUsage" | "_reminderList" | "_archive";
+type ToolNotes = "_backendLog" | "_spaceUsage" | "_reminderList" | "_archive" | "_passwords";
 
 type ContentPage = (props: TypeWidgetProps) => JSX.Element;
 
@@ -64,7 +65,8 @@ export const CONTENT_WIDGETS: Record<OptionPages | ToolNotes, ContentPage> = {
     _backendLog: BackendLog,
     _spaceUsage: SpaceUsage,
     _reminderList: ReminderList,
-    _archive: ArchivePage
+    _archive: ArchivePage,
+    _passwords: PasswordsPage
 }
 
 /**

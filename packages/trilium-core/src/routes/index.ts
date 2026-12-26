@@ -1,6 +1,7 @@
 import optionsApiRoute from "./api/options";
 import notificationChannelsApiRoute from "./api/notification_channels";
 import notificationsApiRoute from "./api/notifications";
+import passwordsApiRoute from "./api/passwords";
 import remindersApiRoute from "./api/reminders";
 import pluginOptionsApiRoute from "./api/plugin_options";
 import treeApiRoute from "./api/tree";
@@ -151,6 +152,11 @@ export function buildSharedApiRoutes({
         [ checkApiAuthOrElectron, csrfMiddleware, soundUploadMiddleware ],
         notificationsApiRoute.uploadSound);
     apiRoute(DEL, "/api/notifications/sound", notificationsApiRoute.resetSound);
+
+    apiRoute(GET, "/api/passwords", passwordsApiRoute.getItems);
+    apiRoute(PUT, "/api/passwords", passwordsApiRoute.saveItems);
+    apiRoute(DEL, "/api/passwords", passwordsApiRoute.deleteAll);
+    apiRoute(DEL, "/api/passwords/:id", passwordsApiRoute.deleteItem);
 
     apiRoute(GET, "/api/reminders/notification/:id", remindersApiRoute.getPrompt);
     apiRoute(PST, "/api/reminders/snooze", remindersApiRoute.snooze);

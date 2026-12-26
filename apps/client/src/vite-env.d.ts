@@ -37,3 +37,9 @@ declare module "virtual:plugin-print-frame" {
     const source: string;
     export default source;
 }
+
+/** The script of the sealed frame of the Passwords page (`src/passwords/frame/password_frame.tsx`), built into one file. */
+declare module "virtual:password-frame" {
+    const source: string;
+    export default source;
+}

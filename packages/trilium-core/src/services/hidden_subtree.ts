@@ -158,6 +158,19 @@ function buildHiddenSubtreeDefinition(): HiddenSubtreeItem {
                 ]
             },
             {
+                id: "_passwords",
+                title: t("hidden-subtree.passwords-title"),
+                type: "contentWidget",
+                icon: "bx-key",
+                attributes: [
+                    { type: "label", name: "keepCurrentHoisting" },
+                    { type: "label", name: "fullContentWidth" },
+                    { type: "label", name: "subtreeHidden" },
+                    { type: "label", name: "excludeFromLlm", isInheritable: true },
+                    { type: "label", name: "disableVersioning", isInheritable: true }
+                ]
+            },
+            {
                 id: "_backendLog",
                 title: t("hidden-subtree.backend-log-title"),
                 type: "contentWidget",

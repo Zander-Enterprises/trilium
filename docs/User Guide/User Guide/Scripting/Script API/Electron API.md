@@ -186,6 +186,10 @@ Renderer access to the system clipboard for cases the standard Web API can't cov
             <td><code>readHTML</code></td>
             <td><pre><code class="language-application-typescript">readHTML(): Promise&lt;string&gt;</code></pre><p>Reads the HTML flavor of the system clipboard, the same way as <code>readText</code>. Empty when the clipboard has no HTML.</p></td>
         </tr>
+        <tr>
+            <td><code>writeSecret</code></td>
+            <td><pre><code class="language-application-typescript">writeSecret(text: string, clearAfterMs: number): Promise&lt;void&gt;</code></pre><p>Writes a password to the clipboard, marked so that clipboard managers leave it out of their history, and clears it after <code>clearAfterMs</code> unless something else was copied since.</p></td>
+        </tr>
     </tbody>
 </table>
 

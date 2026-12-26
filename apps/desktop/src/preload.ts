@@ -135,6 +135,9 @@ contextBridge.exposeInMainWorld("electronApi", {
         },
         readHTML() {
             return ipcRenderer.invoke("read-clipboard-html");
+        },
+        writeSecret(text: string, clearAfterMs: number) {
+            return ipcRenderer.invoke("write-clipboard-secret", text, clearAfterMs);
         }
     },
 
