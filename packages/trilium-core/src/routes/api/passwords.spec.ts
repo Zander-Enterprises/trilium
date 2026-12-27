@@ -5,6 +5,7 @@ import becca from "../../becca/becca";
 import { getContext } from "../../services/context";
 import hiddenSubtreeService from "../../services/hidden_subtree";
 import { isExcludedFromLlm } from "../../services/llm/tools/helpers";
+import { getSql } from "../../services/sql/index";
 import { CoreApiTester } from "../../test/api_tester";
 
 let api: CoreApiTester;
@@ -47,6 +48,23 @@ describe("Passwords API", () => {
         expect(await list()).toHaveLength(2);
         expect((await api.delete("/api/passwords/root")).status).toBe(404);
         expect((await api.delete(`/api/passwords/_passwordKey_${keyId}`)).status).toBe(404);
+    });
+
+    it("dates the branch of a changed entry too, so a later edit outlives a deletion elsewhere", async () => {
+        await put([ { id: id("a"), sealed: entry("YQ==") } ]);
+        const branchId = `_passwords_${id("a")}`;
+        const old = "2020-01-01 00:00:00.000Z";
+        getSql().execute(
+            "UPDATE entity_changes SET utcDateChanged = ? WHERE entityId IN (?, ?)", [ old, id("a"), branchId ]);
+
+        await put([ { id: id("a"), sealed: entry("Yg==") } ]);
+        for (const [ entityName, entityId ] of [ [ "notes", id("a") ], [ "branches", branchId ] ]) {
+            const changed = getSql().getValue<string>(
+                "SELECT utcDateChanged FROM entity_changes WHERE entityName = ? AND entityId = ?",
+                [ entityName, entityId ]);
+            expect(changed > old, entityName).toBe(true);
+        }
+        expect(becca.getNoteOrThrow(id("a")).getParentBranches()).toHaveLength(1);
     });
 
     it("refuses anything but an envelope, and drops readable fields beside it", async () => {

@@ -37,6 +37,12 @@ A backup from before the change still opens with the old master password. If som
 
 If two devices each set up a master password before their first sync, both sets of passwords are kept. Each master password opens its own set, and the page shows how many passwords the other one holds.
 
+## Changes on two devices
+
+Logins sync one by one, so different logins can be changed on two devices at the same time. If the same login is changed on both before they sync, the later change is kept. A login that is deleted on one device and edited later on another one is kept as well.
+
+If the passwords are deleted to start over, the page closes on the other devices after they sync.
+
 ## Limitations
 
 *   Passwords are not filled in on websites, and they cannot be shared with other people.

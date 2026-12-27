@@ -18,11 +18,14 @@ let container: HTMLDivElement;
 let stored: Map<string, PasswordItem>;
 let sent: FrameMessage[];
 
+/** Hands the stored envelopes to the frame, as after a sync. */
+let tellItems: () => void;
+
 /** Mounts the frame on a page that keeps the envelopes, as the server does. */
 async function mount() {
     const port = { onmessage: null, postMessage } as unknown as MessagePort;
     const tell = (data: unknown) => port.onmessage?.({ data } as MessageEvent);
-    const tellItems = () => tell({ type: "items", items: [ ...stored.values() ] });
+    tellItems = () => tell({ type: "items", items: [ ...stored.values() ] });
     function postMessage(message: FrameMessage) {
         sent.push(message);
         if (message.type === "open") return;
@@ -197,6 +200,20 @@ describe("the Passwords frame", () => {
         await submit();
         expect(titles()).toEqual([ "second.com" ]);
         expect(container.querySelector(".notice")?.textContent).toBe("unreadable");
+    });
+
+    it("closes when another device started over, so nothing is locked with a deleted key", async () => {
+        await setUp();
+        await addLogin("a.com", "me", "value");
+        stored.clear();
+        await act(async () => tellItems());
+        expect(container.querySelector("[name=repeat]")).not.toBeNull();
+
+        await fill("master", "a second password");
+        await fill("repeat", "a second password");
+        await submit();
+        expect(container.querySelector(".vault")).not.toBeNull();
+        expect(titles()).toEqual([]);
     });
 
     it("opens websites only", () => {
