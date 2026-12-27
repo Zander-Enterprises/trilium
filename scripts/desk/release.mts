@@ -22,6 +22,8 @@ const CONFIG_DIR = join(homedir(), ".config/desk");
 const OUT = join(ROOT, "upload/desk");
 const BUILD_INFO = join(ROOT, "packages/trilium-core/src/services/build.ts");
 const PLATFORM = "linux-x64";
+/** The name stays the same for every release, as Pocket Trilium downloads it from a typed address. */
+const PHONE_PACKAGE = "desk-android-arm64.tar.xz";
 
 function main(argv: string[]) {
     const config = JSON.parse(readFileSync(join(CONFIG_DIR, "release.json"), "utf-8")) as {
@@ -48,6 +50,7 @@ function main(argv: string[]) {
     const archive = join(OUT, name);
     run("tar", [ "-czf", archive, "-C", findOutput("apps/desktop/dist/out", PLATFORM), "." ]);
     copyFileSync(findOutput("apps/server/out", ".tar.xz"), join(OUT, "server.tar.xz"));
+    buildPhonePackage(version);
 
     const manifest = Buffer.from(JSON.stringify({
         release,
@@ -86,6 +89,37 @@ function build(release: number) {
     } finally {
         writeFileSync(BUILD_INFO, buildInfo);
     }
+}
+
+/**
+ * Turns the server package into one for Android phones, where Pocket Trilium runs the server in an
+ * arm64 Debian. Only Node.js and the binary of better-sqlite3 depend on the processor.
+ */
+function buildPhonePackage(version: string) {
+    const work = join(OUT, "phone");
+    // Pocket Trilium finds the unpacked folder by the start of this name.
+    const name = `TriliumNotes-Server-${version}-linux-arm64`;
+    const folder = join(work, name);
+    mkdirSync(folder, { recursive: true });
+    run("tar", [ "-xJf", join(OUT, "server.tar.xz"), "-C", folder, "--strip-components=1" ]);
+
+    const node = `node-v${readFileSync(join(ROOT, ".nvmrc"), "utf-8").trim()}-linux-arm64`;
+    const nodeArchive = join(work, "node.tar.xz");
+    run("curl", [ "-fsSL", "-o", nodeArchive, `https://nodejs.org/dist/${node.split("-")[1]}/${node}.tar.xz` ]);
+    rmSync(join(folder, "node"), { recursive: true });
+    mkdirSync(join(folder, "node"));
+    run("tar", [ "-xJf", nodeArchive, "-C", join(folder, "node"), "--strip-components=1",
+        `${node}/bin/node`, `${node}/LICENSE` ]);
+
+    const prebuilds = "node_modules/better-sqlite3/prebuilds";
+    rmSync(join(folder, prebuilds), { recursive: true });
+    mkdirSync(join(folder, prebuilds));
+    copyFileSync(join(ROOT, prebuilds, "linux-arm64.node"), join(folder, prebuilds, "linux-arm64.node"));
+
+    // One thread writes a single block, as in the official packages that Pocket Trilium unpacks.
+    run("tar", [ "-C", work, "--owner=0", "--group=0", "--numeric-owner", "-I", "xz -T1 -3",
+        "-cf", join(OUT, PHONE_PACKAGE), name ]);
+    rmSync(work, { recursive: true });
 }
 
 /** Fails before a build that every installed application would refuse. */
