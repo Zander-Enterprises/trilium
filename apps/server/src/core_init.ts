@@ -15,6 +15,7 @@ import NodejsInAppHelpProvider from "./in_app_help_provider.js";
 import ServerLogService from "./log_provider.js";
 import ServerPlatformProvider from "./platform_provider.js";
 import dataDirs from "./services/data_dir.js";
+import { DESK_RELEASE } from "./services/desk_update.js";
 import { createServerKeyring } from "./services/keyring/index.js";
 import NodeRequestProvider from "./services/request.js";
 import { RESOURCE_DIR } from "./services/resource_dir.js";
@@ -87,6 +88,7 @@ export async function initializeServerCore() {
         setupPlatform,
         extraAppInfo: {
             nodeVersion: process.version,
+            deskRelease: DESK_RELEASE,
             dataDirectory: path.resolve(dataDirs.TRILIUM_DATA_DIR)
         }
     });

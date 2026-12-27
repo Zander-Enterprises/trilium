@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const ctrl = vi.hoisted(() => ({
     checkForUpdates: true,
     skippedVersion: "",
-    appVersion: "0.104.0",
     putTransient: vi.fn((..._args: unknown[]) => "ownerToken"),
     dismissTransient: vi.fn(),
     log: { info: vi.fn(), error: vi.fn() },
@@ -15,7 +14,6 @@ vi.mock("@triliumnext/core", async (importOriginal) => {
     return {
         ...original,
         getLog: () => ctrl.log,
-        app_info: { get appVersion() { return ctrl.appVersion; } },
         options: {
             getOptionBool: () => ctrl.checkForUpdates,
             getOption: () => ctrl.skippedVersion
@@ -40,10 +38,19 @@ vi.mock("i18next", () => ({
     t: (key: string, values?: Record<string, unknown>) => (values ? `${key} ${JSON.stringify(values)}` : key)
 }));
 
-let fetchMock: ReturnType<typeof vi.fn>;
+interface Release {
+    release: number;
+    version: string;
+}
+
+const RELEASE_2: Release = { release: 2, version: "0.109.0-desk.2" };
+
+const fetchLatest = vi.fn<() => Promise<Release>>();
+let source: { release: number; fetchLatest: typeof fetchLatest };
 
 async function start() {
     const module = await import("./software_update.js");
+    module.setSoftwareUpdateSource(source);
     module.startSoftwareUpdateCheck();
     await vi.advanceTimersByTimeAsync(0);
     return module;
@@ -67,46 +74,52 @@ beforeEach(() => {
     vi.useFakeTimers();
     ctrl.checkForUpdates = true;
     ctrl.skippedVersion = "";
-    ctrl.appVersion = "0.104.0";
     ctrl.putTransient.mockClear();
     ctrl.dismissTransient.mockClear();
+    ctrl.log.info.mockClear();
     ctrl.listeners = [];
-    fetchMock = vi.fn().mockResolvedValue({ json: async () => ({ tag_name: "v0.104.1" }) });
-    vi.stubGlobal("fetch", fetchMock);
+    fetchLatest.mockReset().mockResolvedValue(RELEASE_2);
+    source = { release: 1, fetchLatest };
 });
 
 afterEach(() => {
-    vi.unstubAllGlobals();
     vi.useRealTimers();
 });
 
 describe("startSoftwareUpdateCheck", () => {
-    it("shows a newer release as a built-in transient notification with a link to the release notes", async () => {
-        const { RELEASES_API_URL } = await start();
+    it("shows a newer release as a built-in transient notification with a button that installs it", async () => {
+        await start();
 
-        expect(fetchMock).toHaveBeenCalledWith(RELEASES_API_URL);
         expect(ctrl.putTransient).toHaveBeenCalledOnce();
         const [ id, input, producer ] = ctrl.putTransient.mock.calls[0];
         expect(id).toBe("trilium:software-update");
         expect(producer).toEqual({ kind: "built-in", name: "trilium:software-update" });
         expect(input).toMatchObject({
-            title: `notifications.software-update-title {"version":"0.104.1"}`,
+            title: `notifications.software-update-title {"version":"0.109.0-desk.2"}`,
             handler: "trilium:software-update",
             actions: [
-                { id: "release-notes", caption: "notifications.software-update-release-notes" },
-                { id: "skip:0.104.1", caption: "notifications.software-update-skip" }
+                { id: "install", caption: "notifications.software-update-install" },
+                { id: "skip:2", caption: "notifications.software-update-skip" }
             ]
         });
     });
 
-    it("shows nothing while the running version is the latest, or GitHub cannot be reached", async () => {
-        ctrl.appVersion = "0.104.1";
+    it("never checks in an installation that cannot update itself", async () => {
+        const { startSoftwareUpdateCheck } = await import("./software_update.js");
+        startSoftwareUpdateCheck();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(ctrl.listeners).toEqual([]);
+        expect(ctrl.log.info).not.toHaveBeenCalled();
+    });
+
+    it("shows nothing while the running release is the latest, or the server cannot be reached", async () => {
+        source.release = 2;
         await start();
         expect(ctrl.putTransient).not.toHaveBeenCalled();
 
         vi.resetModules();
-        ctrl.appVersion = "0.104.0";
-        fetchMock.mockRejectedValue(new Error("offline"));
+        source.release = 1;
+        fetchLatest.mockRejectedValue(new Error("offline"));
         await start();
         expect(ctrl.putTransient).not.toHaveBeenCalled();
         expect(ctrl.log.info).toHaveBeenCalledWith("Could not check for a newer release: Error: offline");
@@ -115,10 +128,10 @@ describe("startSoftwareUpdateCheck", () => {
     it("checks again on the interval and ends the notice once this instance is up to date", async () => {
         const { UPDATE_CHECK_INTERVAL } = await start();
         await vi.advanceTimersByTimeAsync(UPDATE_CHECK_INTERVAL);
-        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(fetchLatest).toHaveBeenCalledTimes(2);
         expect(ctrl.putTransient).toHaveBeenCalledOnce();
 
-        ctrl.appVersion = "0.104.1";
+        source.release = 2;
         await vi.advanceTimersByTimeAsync(UPDATE_CHECK_INTERVAL);
         expect(ctrl.dismissTransient).toHaveBeenCalledWith("trilium:software-update", "ownerToken");
     });
@@ -126,7 +139,7 @@ describe("startSoftwareUpdateCheck", () => {
     it("follows the option, here and by sync", async () => {
         ctrl.checkForUpdates = false;
         await start();
-        expect(fetchMock).not.toHaveBeenCalled();
+        expect(fetchLatest).not.toHaveBeenCalled();
 
         changeOption("ENTITY_CHANGE_SYNCED", true);
         await vi.advanceTimersByTimeAsync(0);
@@ -148,17 +161,17 @@ describe("startSoftwareUpdateCheck", () => {
             }
         }
         await vi.advanceTimersByTimeAsync(0);
-        expect(fetchMock).toHaveBeenCalledOnce();
+        expect(fetchLatest).toHaveBeenCalledOnce();
         expect(ctrl.dismissTransient).not.toHaveBeenCalled();
     });
 
     it("drops the result of a check that the option overtook", async () => {
-        let answer: (value: unknown) => void = () => undefined;
-        fetchMock.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+        let answer: (value: Release) => void = () => undefined;
+        fetchLatest.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
         await start();
 
         changeOption("ENTITY_CHANGED", false);
-        answer({ json: async () => ({ tag_name: "v0.104.1" }) });
+        answer(RELEASE_2);
         await vi.advanceTimersByTimeAsync(0);
         expect(ctrl.putTransient).not.toHaveBeenCalled();
     });
@@ -179,34 +192,29 @@ describe("startSoftwareUpdateCheck", () => {
 });
 
 describe("skippedSoftwareUpdateVersion", () => {
+    it("ignores a version that Trilium itself stored", async () => {
+        ctrl.skippedVersion = "0.109.0";
+        await start();
+        expect(ctrl.putTransient).toHaveBeenCalledOnce();
+    });
+
     it("hides a skipped release, here and by sync, and shows the next one", async () => {
-        ctrl.skippedVersion = "0.104.1";
+        ctrl.skippedVersion = "2";
         const { UPDATE_CHECK_INTERVAL } = await start();
         expect(ctrl.putTransient).not.toHaveBeenCalled();
 
         emitOption("ENTITY_CHANGE_SYNCED", { name: "skippedSoftwareUpdateVersion", value: "" });
-        expect(fetchMock).toHaveBeenCalledOnce();
+        expect(fetchLatest).toHaveBeenCalledOnce();
         expect(ctrl.putTransient).toHaveBeenCalledOnce();
 
-        emitOption("ENTITY_CHANGED", { name: "skippedSoftwareUpdateVersion", value: "0.104.1" });
+        emitOption("ENTITY_CHANGED", { name: "skippedSoftwareUpdateVersion", value: "2" });
         expect(ctrl.dismissTransient).toHaveBeenCalledWith("trilium:software-update", "ownerToken");
 
-        fetchMock.mockResolvedValue({ json: async () => ({ tag_name: "v0.105.0" }) });
+        fetchLatest.mockResolvedValue({ release: 3, version: "0.110.0-desk.3" });
         await vi.advanceTimersByTimeAsync(UPDATE_CHECK_INTERVAL);
         expect(ctrl.putTransient).toHaveBeenCalledTimes(2);
         expect(ctrl.putTransient.mock.calls[1][1]).toMatchObject({
-            title: `notifications.software-update-title {"version":"0.105.0"}`
+            title: `notifications.software-update-title {"version":"0.110.0-desk.3"}`
         });
-    });
-});
-
-describe("parseLatestVersion", () => {
-    it("strips the tag prefix, and ignores payloads without a usable tag", async () => {
-        const { parseLatestVersion } = await import("./software_update.js");
-        expect(parseLatestVersion({ tag_name: "v0.104.1" })).toBe("0.104.1");
-        expect(parseLatestVersion({ tag_name: "0.104.1" })).toBe("0.104.1");
-        expect(parseLatestVersion({})).toBeUndefined();
-        expect(parseLatestVersion(undefined)).toBeUndefined();
-        expect(parseLatestVersion({ tag_name: 104 })).toBeUndefined();
     });
 });

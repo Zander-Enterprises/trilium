@@ -1,5 +1,6 @@
 import {
-    REMINDER_HANDLERS, SOFTWARE_UPDATE_NOTIFICATION, SOFTWARE_UPDATE_SKIP_ACTION_PREFIX
+    REMINDER_HANDLERS, SOFTWARE_UPDATE_INSTALL_ACTION, SOFTWARE_UPDATE_NOTIFICATION,
+    SOFTWARE_UPDATE_SKIP_ACTION_PREFIX
 } from "@triliumnext/commons/src/lib/notifications.js";
 
 import bundleService from "../services/bundle.js";
@@ -82,21 +83,33 @@ function registerReminderHandler() {
 
 /**
  * Runs the actions of the notice of a newer release: the skip action stores its release in
- * `skippedSoftwareUpdateVersion`, which the backend reads to end the notice, and the other action
- * and a click on the card open the release page.
+ * `skippedSoftwareUpdateVersion`, which the backend reads to end the notice, and the install action
+ * updates the application. A click on the card itself does nothing.
  */
 function registerSoftwareUpdateHandler() {
     notificationStore.registerActionHandler(SOFTWARE_UPDATE_NOTIFICATION, async ({ action }) => {
         if (action?.id.startsWith(SOFTWARE_UPDATE_SKIP_ACTION_PREFIX)) {
-            const version = action.id.slice(SOFTWARE_UPDATE_SKIP_ACTION_PREFIX.length);
-            await options.save("skippedSoftwareUpdateVersion", version);
-        } else {
-            window.open(RELEASES_PAGE_URL);
+            const release = action.id.slice(SOFTWARE_UPDATE_SKIP_ACTION_PREFIX.length);
+            await options.save("skippedSoftwareUpdateVersion", release);
+        } else if (action?.id === SOFTWARE_UPDATE_INSTALL_ACTION) {
+            const { installSoftwareUpdate } = await import("../services/software_update.js");
+            await installSoftwareUpdate();
+        }
+    });
+
+    // The bell does not count this notice, so a toast announces each release once.
+    let announcedTitle: string | undefined;
+    notificationStore.subscribe(() => {
+        const notice = notificationStore.transients.value
+            .find(({ id }) => id === SOFTWARE_UPDATE_NOTIFICATION);
+        if (notice?.title && notice.title !== announcedTitle) {
+            const { title } = notice;
+            announcedTitle = title;
+            void import("../services/software_update.js")
+                .then(({ announceSoftwareUpdate }) => announceSoftwareUpdate(title));
         }
     });
 }
-
-const RELEASES_PAGE_URL = "https://github.com/TriliumNext/Trilium/releases/latest";
 
 /** Starts the part of the system notifications that runs in a window of the desktop application. */
 function startSystemNotifications() {

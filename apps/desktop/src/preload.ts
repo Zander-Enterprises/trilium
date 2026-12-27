@@ -94,6 +94,18 @@ contextBridge.exposeInMainWorld("electronApi", {
         restartApp() {
             ipcRenderer.send("restart-app");
         },
+        async installUpdate(onProgress: (progress: number) => void) {
+            const listener = (_event: unknown, progress: number) => onProgress(progress);
+            ipcRenderer.on("desk-update-progress", listener);
+            try {
+                await ipcRenderer.invoke("desk-update-install");
+            } finally {
+                ipcRenderer.removeListener("desk-update-progress", listener);
+            }
+        },
+        restartIntoUpdate() {
+            ipcRenderer.send("desk-update-restart");
+        },
         toggleAllWindows() {
             ipcRenderer.send("toggle-all-windows");
         },

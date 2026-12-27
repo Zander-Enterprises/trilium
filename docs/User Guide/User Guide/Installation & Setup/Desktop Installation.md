@@ -32,6 +32,18 @@ If `~/.var/app/org.triliumnotes.Trilium/data/trilium-data` already exists becaus
 
 The sandbox also hides the command-line tools that the [subscription-based AI providers](../AI/Providers/Subscription-based%20providers.md) run (Claude Code, GitHub Copilot, OpenAI Codex, Google Antigravity); that page describes the permission that lets the Flatpak start them.
 
+## Installing Desk from your server
+
+A server that runs Desk also hands out the desktop application for Linux. To install it, run this command with the address of the server, as a normal user:
+
+```sh
+curl -fsS https://your-server/api/desk-update/install.sh | bash
+```
+
+Desk is installed in `~/.local/share/desk` and uses the usual [data directory](Data%20directory.md), so the notes that are already on the computer stay. Its menu entry takes the place of the one from a system package.
+
+From then on Desk updates itself. When the server has a new version, a notification offers _Update and restart_, which downloads and installs it and starts Desk again. The version before it stays in `~/.local/share/desk/versions`. See <a class="reference-link" href="../Basic%20Concepts%20and%20Features/Notifications.md">Notifications</a>.
+
 ## Updating the AppImage
 
 The Linux AppImage does not update itself. An AppImage manager such as [AppManager](https://github.com/kem-a/AppManager) or [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can do it for you: a stable AppImage updates to the next stable release, and a nightly AppImage to the next nightly build. They download only the parts of the AppImage that changed.

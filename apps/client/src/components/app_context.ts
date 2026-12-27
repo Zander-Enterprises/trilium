@@ -739,28 +739,7 @@ export default appContext;
 function registerWindowHandlers(appContext: AppContext) {
     // we should save all outstanding changes before the page/app is closed
     $(window).on("beforeunload", () => {
-        let allSaved = true;
-
-        appContext.beforeUnloadListeners = appContext.beforeUnloadListeners.filter((wr) => typeof wr === "function" || !!wr.deref());
-
-        for (const listener of appContext.beforeUnloadListeners) {
-            if (typeof listener === "object") {
-                const component = listener.deref();
-
-                if (!component) {
-                    continue;
-                }
-
-                if (!component.beforeUnloadEvent()) {
-                    console.log(`Component ${component.componentId} is not finished saving its state.`);
-                    allSaved = false;
-                }
-            } else if (!listener()) {
-                allSaved = false;
-            }
-        }
-
-        if (!allSaved) {
+        if (!saveOutstandingChanges(appContext)) {
             toast.showMessage(t("app_context.please_wait_for_save"), 10000);
             return "some string";
         }
@@ -775,4 +754,30 @@ function registerWindowHandlers(appContext: AppContext) {
             appContext.triggerCommand("openLinkSearch", { searchString });
         }
     });
+}
+
+/** Starts saving what the window has not saved yet. Returns whether there was nothing to save. */
+export function saveOutstandingChanges(appContext: AppContext) {
+    let allSaved = true;
+
+    appContext.beforeUnloadListeners = appContext.beforeUnloadListeners.filter((wr) => typeof wr === "function" || !!wr.deref());
+
+    for (const listener of appContext.beforeUnloadListeners) {
+        if (typeof listener === "object") {
+            const component = listener.deref();
+
+            if (!component) {
+                continue;
+            }
+
+            if (!component.beforeUnloadEvent()) {
+                console.log(`Component ${component.componentId} is not finished saving its state.`);
+                allSaved = false;
+            }
+        } else if (!listener()) {
+            allSaved = false;
+        }
+    }
+
+    return allSaved;
 }

@@ -179,6 +179,16 @@ export interface ElectronWindowApi {
     restartApp(): void;
 
     /**
+     * Downloads and installs the latest Desk release from the sync server. The running application
+     * stays the same until {@link restartIntoUpdate}. Rejects when the release cannot be installed.
+     * @param onProgress Receives the percentage of the download.
+     */
+    installUpdate(onProgress: (progress: number) => void): Promise<void>;
+
+    /** Quits the app and starts the release that {@link installUpdate} installed. */
+    restartIntoUpdate(): void;
+
+    /**
      * Shows all hidden windows or hides all visible ones — used by the
      * "show/hide app" global shortcut and tray menu entry.
      */

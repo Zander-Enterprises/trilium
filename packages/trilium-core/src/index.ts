@@ -240,6 +240,7 @@ export async function initializeCore({
     inAppHelp?: InAppHelpProvider,
     extraAppInfo?: {
         nodeVersion: string;
+        deskRelease?: number;
         dataDirectory: string;
     };
     log?: LogService;

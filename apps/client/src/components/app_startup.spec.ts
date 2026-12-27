@@ -1,6 +1,7 @@
 import type { TriliumNotification } from "@triliumnext/commons";
 import {
-    REMINDER_HANDLERS, SOFTWARE_UPDATE_NOTIFICATION, SOFTWARE_UPDATE_SKIP_ACTION_PREFIX
+    REMINDER_HANDLERS, SOFTWARE_UPDATE_INSTALL_ACTION, SOFTWARE_UPDATE_NOTIFICATION,
+    SOFTWARE_UPDATE_SKIP_ACTION_PREFIX
 } from "@triliumnext/commons/src/lib/notifications.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -21,7 +22,9 @@ const mocks = vi.hoisted(() => ({
     loadReminderActions: vi.fn(),
     handleReminderAction: vi.fn(async (_context: unknown) => {}),
     loadDesktopNotifications: vi.fn(),
-    startDesktopNotifications: vi.fn()
+    startDesktopNotifications: vi.fn(),
+    installSoftwareUpdate: vi.fn(async () => {}),
+    announceSoftwareUpdate: vi.fn()
 }));
 
 vi.mock("../services/glob.js", () => ({ default: { setupGlobs: mocks.setupGlobs } }));
@@ -71,6 +74,10 @@ vi.mock("../services/reminder_actions.js", () => {
     mocks.loadReminderActions();
     return { handleReminderAction: mocks.handleReminderAction };
 });
+vi.mock("../services/software_update.js", () => ({
+    installSoftwareUpdate: mocks.installSoftwareUpdate,
+    announceSoftwareUpdate: mocks.announceSoftwareUpdate
+}));
 vi.mock("../services/desktop_notifications.js", () => {
     mocks.loadDesktopNotifications();
     return { startDesktopNotifications: mocks.startDesktopNotifications };
@@ -222,7 +229,7 @@ describe("startAppAroundLayout", () => {
         expect(mocks.loadReminderActions).toHaveBeenCalledOnce();
     });
 
-    it("skips a release from its notice, or opens the page of the releases", async () => {
+    it("skips a release from its notice, or installs it without opening a page", async () => {
         vi.spyOn(server, "get").mockResolvedValue([]);
         const save = vi.spyOn(options, "save").mockResolvedValue(undefined);
         const open = vi.spyOn(window, "open").mockReturnValue(null);
@@ -233,13 +240,15 @@ describe("startAppAroundLayout", () => {
             notification: {} as TriliumNotification
         });
 
-        await press(`${SOFTWARE_UPDATE_SKIP_ACTION_PREFIX}0.110.0`);
-        expect(save).toHaveBeenCalledExactlyOnceWith("skippedSoftwareUpdateVersion", "0.110.0");
+        await press(`${SOFTWARE_UPDATE_SKIP_ACTION_PREFIX}12`);
+        expect(save).toHaveBeenCalledExactlyOnceWith("skippedSoftwareUpdateVersion", "12");
         expect(open).not.toHaveBeenCalled();
 
-        await press("open");
         await press(null);
-        expect(open).toHaveBeenCalledTimes(2);
+        expect(mocks.installSoftwareUpdate).not.toHaveBeenCalled();
+        await press(SOFTWARE_UPDATE_INSTALL_ACTION);
+        expect(mocks.installSoftwareUpdate).toHaveBeenCalledOnce();
+        expect(open).not.toHaveBeenCalled();
         expect(save).toHaveBeenCalledOnce();
     });
 

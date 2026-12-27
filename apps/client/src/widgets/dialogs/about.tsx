@@ -95,6 +95,9 @@ export default function AboutDialog() {
                             dbVersion: appInfo?.dbVersion,
                             syncVersion: appInfo?.syncVersion
                         })}
+                        {!!appInfo?.deskRelease && (
+                            <div>{t("about.desk_release", { release: appInfo.deskRelease })}</div>
+                        )}
                         <div className="build-info">
                             <Trans
                                 i18nKey="about.build_info"

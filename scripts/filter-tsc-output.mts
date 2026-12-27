@@ -18,6 +18,8 @@ const ERROR_LINE_PATTERN = /^.+\(\d+,\d+\): error TS\d+:/;
 
 const result = spawnSync(process.execPath, [ TSC, "--build" ], {
     encoding: "utf-8",
+    // A release build empties the `dist` folders, which makes `tsc` print megabytes of TS6305.
+    maxBuffer: 64 * 1024 * 1024,
     stdio: [ "inherit", "pipe", "pipe" ]
 });
 
