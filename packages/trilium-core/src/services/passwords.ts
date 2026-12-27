@@ -34,6 +34,9 @@ export function savePasswordItems(items: unknown) {
         const note = becca.getNote(id);
         if (note) {
             note.setContent(content);
+            // A deletion on another device covers the note and its branch, and the later date wins
+            // for each. Without its branch, a note that was changed later has no place in the tree.
+            for (const branch of note.getParentBranches()) branch.save();
         } else {
             noteService.createNewNote({
                 noteId: id, parentNoteId: PASSWORDS_NOTE_ID, title: "Password", type: "code",

@@ -1,5 +1,6 @@
 import "./index.css";
 
+import type { EntityChange, WebSocketMessage } from "@triliumnext/commons";
 import { type PasswordItem, PASSWORDS_NOTE_ID } from "@triliumnext/commons/src/lib/passwords.js";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
@@ -7,6 +8,7 @@ import type { FrameInit, FrameMessage, HostMessage } from "../../../passwords/fr
 import { buildFrameDocument } from "../../../plugins/plugin_sandbox";
 import { t } from "../../../services/i18n";
 import server from "../../../services/server";
+import { subscribeToMessages, unsubscribeToMessage } from "../../../services/ws";
 import { useTriliumEvent } from "../../react/hooks/events";
 import { readThemeVariables } from "../PluginFrame";
 
@@ -32,12 +34,15 @@ export default function PasswordsPage() {
         post({ type: "items", items });
     }, [ post ]);
 
-    useTriliumEvent("entitiesReloaded", ({ loadResults }) => {
-        if (loadResults.getBranchRows().some(({ parentNoteId }) => parentNoteId === PASSWORDS_NOTE_ID)
-            || loadResults.getNoteIds().some(isItem)) {
+    // `entitiesReloaded` leaves out the changes of notes that froca has not loaded, as these are.
+    useEffect(() => {
+        const onMessage = (message: WebSocketMessage) => {
+            if (message.type !== "frontend-update" || !changesPasswords(message.data.entityChanges)) return;
             void sendItems();
-        }
-    });
+        };
+        subscribeToMessages(onMessage);
+        return () => unsubscribeToMessage(onMessage);
+    }, [ sendItems ]);
     useTriliumEvent("frocaReloaded", () => void sendItems());
     useTriliumEvent("themeChanged", () => post({ type: "theme", css: getThemeCss() }));
 
@@ -92,8 +97,12 @@ function answer(message: Exclude<FrameMessage, { type: "open" }>): Promise<unkno
     }
 }
 
-function isItem(noteId: string) {
-    return noteId.startsWith("_password_") || noteId.startsWith("_passwordKey_");
+/** Whether the changes touch a stored envelope: its note, or its branch under the Passwords note. */
+export function changesPasswords(changes: Pick<EntityChange, "entityName" | "entityId">[]) {
+    return changes.some(({ entityName, entityId }) => (
+        (entityName === "notes" && /^_password(Key)?_/.test(entityId))
+        || (entityName === "branches" && entityId.startsWith(`${PASSWORDS_NOTE_ID}_`))
+    ));
 }
 
 function getThemeCss() {

@@ -119,9 +119,16 @@ export function Passwords({ subscribe }: { subscribe(onItems: (items: PasswordIt
     }), []);
     useIdleLock(!!keys, lock);
 
+    const sealedKeys = useMemo(() => (items ?? [])
+        .map(({ sealed }) => sealed).filter((sealed): sealed is SealedKey => sealed.kind === "key"), [ items ]);
+    // Another device started over. A login locked with a deleted key could never be opened again.
+    const isKeyDeleted = [ ...keys?.keys() ?? [] ].some((id) => !sealedKeys.some(({ keyId }) => keyId === id));
+    useEffect(() => {
+        if (isKeyDeleted) lock();
+    }, [ isKeyDeleted, lock ]);
+
     if (!items) return null;
-    const sealedKeys = items.map(({ sealed }) => sealed).filter((sealed): sealed is SealedKey => sealed.kind === "key");
-    if (keys?.size) return <Vault items={items} sealedKeys={sealedKeys} keys={keys} lock={lock} />;
+    if (keys?.size && !isKeyDeleted) return <Vault items={items} sealedKeys={sealedKeys} keys={keys} lock={lock} />;
     if (sealedKeys.length === 0) return <Setup onOpen={setKeys} />;
     return <Unlock sealedKeys={sealedKeys} onOpen={setKeys} />;
 }
