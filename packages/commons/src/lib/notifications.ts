@@ -268,8 +268,10 @@ export const REMINDER_ACTIONS = [ "snooze", "dismiss", "mark" ] as const;
 export type ReminderActionId = typeof REMINDER_ACTIONS[number];
 /** The producer, the ID and the handler of the transient notice of a newer release. */
 export const SOFTWARE_UPDATE_NOTIFICATION = "trilium:software-update";
-/** The prefix of the action that skips a release, followed by its version: `skip:0.105.0`. */
+/** The prefix of the action that skips a release, followed by its number: `skip:12`. */
 export const SOFTWARE_UPDATE_SKIP_ACTION_PREFIX = "skip:";
+/** The action that installs a release and restarts into it. */
+export const SOFTWARE_UPDATE_INSTALL_ACTION = "install";
 /** The producer of an ETAPI request without a token, and the prefix of a token's producer. */
 export const ETAPI_NOTIFICATION_PRODUCER = "etapi";
 /** The request header that names the note of the frontend script that sends the request. */

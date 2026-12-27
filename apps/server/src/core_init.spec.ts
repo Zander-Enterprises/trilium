@@ -129,6 +129,7 @@ describe("initializeServerCore", () => {
             setupPlatform: mocks.setupPlatform,
             extraAppInfo: {
                 nodeVersion: process.version,
+                deskRelease: 0,
                 dataDirectory: path.resolve(dataDirs.TRILIUM_DATA_DIR)
             }
         });

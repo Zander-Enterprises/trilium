@@ -257,6 +257,7 @@ vi.mock("./protocol", () => ({ registerTriliumAppScheme: vi.fn(), setupTriliumAp
 vi.mock("./services/custom_dictionary", () => ({ setupCustomDictionary: vi.fn() }));
 vi.mock("./services/printing", () => ({ setupPrintingHandlers: vi.fn() }));
 vi.mock("./services/tray", () => ({ setupSystemTray: vi.fn() }));
+vi.mock("./services/desk_update", () => ({ setupDeskUpdate: vi.fn() }));
 vi.mock("./services/auto_launch", () => ({
     setupAutoLaunch: (...a: unknown[]) => h.setupAutoLaunch(...a),
     applyLaunchOnStartup: (...a: unknown[]) => h.applyLaunchOnStartup(...a),

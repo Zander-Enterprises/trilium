@@ -31,7 +31,7 @@ NODE_FILENAME=node-v${NODE_VERSION}-linux-${ARCH}
 
 echo "Downloading Node.js runtime $NODE_FILENAME..."
 cd $BUILD_DIR
-wget -qO- https://nodejs.org/dist/v${NODE_VERSION}/${NODE_FILENAME}.tar.xz | tar xfJ -
+curl -fsSL https://nodejs.org/dist/v${NODE_VERSION}/${NODE_FILENAME}.tar.xz | tar xfJ -
 mv $NODE_FILENAME node
 cd ..
 

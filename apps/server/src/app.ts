@@ -17,6 +17,7 @@ import mcpRoutes from "./routes/mcp.js";
 import routes from "./routes/routes.js";
 import config from "./services/config.js";
 import { getLog } from "@triliumnext/core";
+import { registerDeskUpdateFeed } from "./services/desk_update.js";
 import { desktopNetworkAccessGate } from "./services/desktop_network_gate.js";
 import { createDeliveryRecordFile } from "./services/notifications/delivery_record_file.js";
 import { createReactiveOidcMiddleware } from "./services/open_id.js";
@@ -120,6 +121,7 @@ export default async function buildApp() {
     // guard (an ETAPI token, always required) and never uses the Trilium session, which
     // would make the endpoint CSRF-able.
     mcpRoutes.register(app);
+    registerDeskUpdateFeed(app);
 
     app.use(express.static(path.join(publicDir, "root"), STATIC_OPTIONS));
     app.use(`/manifest.webmanifest`, express.static(path.join(publicAssetsDir, "manifest.webmanifest"), STATIC_OPTIONS));

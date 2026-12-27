@@ -107,6 +107,7 @@ export default class BuildHelper {
             },
             define: {
                 "process.env.NODE_ENV": JSON.stringify("production"),
+                "process.env.TRILIUM_DESK_RELEASE": JSON.stringify(process.env.TRILIUM_DESK_RELEASE ?? ""),
                 // CJS output has no `import.meta`, so esbuild rewrites
                 // `import.meta.url` to `{}` (→ undefined). Bundled ESM deps
                 // (e.g. @anthropic-ai/claude-agent-sdk) call

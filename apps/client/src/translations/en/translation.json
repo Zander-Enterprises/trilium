@@ -2,6 +2,7 @@
   "about": {
     "version_label": "Version:",
     "version": "{{appVersion}} (database: {{dbVersion}}, sync protocol: {{syncVersion}})",
+    "desk_release": "Desk release {{release}}",
     "build_info": "Build: {{buildDate}}, revision: <buildRevision />",
     "contributors_label": "Contributors:",
     "contributor_roles": {
@@ -6108,7 +6109,7 @@
     "system_notifications_failure_refused": "The system refused the last notification, so alerts show in Trilium for a while. Check that notifications are on for Trilium in the system settings.",
     "system_notifications_failure_no-answer": "The system didn't respond to the last notification, so alerts show in Trilium for a while.",
     "system_notifications_failure_error": "The last notification couldn't be shown, so alerts show in Trilium for a while.",
-    "software_updates_description": "Checks GitHub for a new version of Trilium every few hours."
+    "software_updates_description": "Checks the server that this app syncs with for a new version every half hour."
   },
   "notification_channels": {
     "title": "Channels",
@@ -6779,6 +6780,13 @@
       "chat_follows": "Moves with the due date of the task",
       "defaults_off_elsewhere_hint": "This notification is turned off by a label that the task list inherits."
     }
+  },
+  "software_update": {
+    "install": "Update and restart",
+    "downloading": "Downloading the update...",
+    "installing": "Installing the update...",
+    "restarting": "Restarting...",
+    "failed": "The update could not be installed"
   },
   "code_editor": {
     "fold_line": "Fold line",

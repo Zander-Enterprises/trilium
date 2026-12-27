@@ -94,7 +94,7 @@ _Notification categories_ lets you turn off whole groups of notifications: _Gene
 > [!WARNING]
 > _Security_ holds Trilium's security notices, such as a warning about wrong codes for the second factor or about a notification channel with a new destination. Turning it off drops these notices.
 
-_Software updates_, at the end of the card, makes Trilium check GitHub for a new version every few hours. When one is out, a card at the top of the list announces it, with _See release notes_ and _Skip this version_. A skipped version isn't announced again on any device, but the next one is. Each device compares the new version with its own, so the card shows only where an older version runs. The web version and the Android app don't check for updates.
+_Software updates_, at the end of the card, makes the desktop application check the server that it syncs with for a new version when it starts and every half hour. When one is out, a toast and a card at the top of the list announce it, with _Update and restart_ and _Skip this version_. _Update and restart_ downloads the new version, installs it and starts the application again, without opening a browser. If the download fails or isn't the signed release, the version that runs stays in place. A skipped version isn't announced again on any device, but the next one is. The web version is always the version of the server.
 
 ### Reminders
 

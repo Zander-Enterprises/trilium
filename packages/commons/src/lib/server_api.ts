@@ -19,6 +19,8 @@ export interface AppInfo {
     syncVersion: number;
     buildDate: string;
     buildRevision: string;
+    /** The number of the Desk release, or 0 in a build that is not a release. */
+    deskRelease?: number;
     dataDirectory?: string;
     clipperProtocolVersion: string;
     /** for timezone inference */

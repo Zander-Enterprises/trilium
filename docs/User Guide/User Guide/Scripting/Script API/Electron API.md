@@ -124,6 +124,14 @@ Window-level controls: zoom, theme, title bar, full screen, lifecycle, and a han
             <td><pre><code class="language-application-typescript">restartApp(): void</code></pre><p>Quits the app and immediately relaunches it.</p></td>
         </tr>
         <tr>
+            <td><code>installUpdate</code></td>
+            <td><pre><code class="language-application-typescript">installUpdate(onProgress: (progress: number) =&gt; void): Promise&lt;void&gt;</code></pre><p>Downloads and installs the latest Desk release from the sync server. The running application stays the same until <code>restartIntoUpdate</code>. Rejects when the release cannot be installed.</p><figure class="table"><table><thead><tr><th>Parameter</th><th>Description</th></tr></thead><tbody><tr><td><code>onProgress</code></td><td><code>(progress: number) =&gt; void</code><br>Receives the percentage of the download.</td></tr></tbody></table></figure></td>
+        </tr>
+        <tr>
+            <td><code>restartIntoUpdate</code></td>
+            <td><pre><code class="language-application-typescript">restartIntoUpdate(): void</code></pre><p>Quits the app and starts the release that <code>installUpdate</code> installed.</p></td>
+        </tr>
+        <tr>
             <td><code>toggleAllWindows</code></td>
             <td><pre><code class="language-application-typescript">toggleAllWindows(): void</code></pre><p>Shows all hidden windows or hides all visible ones — used by the "show/hide app" global shortcut and tray menu entry.</p></td>
         </tr>

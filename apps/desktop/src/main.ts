@@ -7,6 +7,7 @@ import NodejsInAppHelpProvider from "@triliumnext/server/src/in_app_help_provide
 import ServerLogService from "@triliumnext/server/src/log_provider.js";
 import config from "@triliumnext/server/src/services/config.js";
 import { recoverInterruptedRestore } from "@triliumnext/server/src/services/database_restore.js";
+import { DESK_RELEASE } from "@triliumnext/server/src/services/desk_update.js";
 import dataDirs from "@triliumnext/server/src/services/data_dir.js";
 import { registerNativeAuthority } from "@triliumnext/server/src/services/keyring/confirmations.js";
 import { createServerKeyring } from "@triliumnext/server/src/services/keyring/index.js";
@@ -36,6 +37,7 @@ import { registerAppLinkScheme, setupAppLinks, unregisterAppLinkScheme } from ".
 import { applyLaunchOnStartup, setupAutoLaunch, wasLaunchedHidden } from "./services/auto_launch";
 import { setupBackupLocationHandlers } from "./services/backup_location";
 import { setupCustomDictionary } from "./services/custom_dictionary";
+import { setupDeskUpdate } from "./services/desk_update";
 import { setupReferer } from "./services/referer";
 import { setupDialogHandlers } from "./services/dialog";
 import { setupExportHandlers } from "./services/export";
@@ -156,6 +158,7 @@ export async function main() {
     setupWindowing();
     setupSystemTray();
     setupAutoLaunch();
+    setupDeskUpdate();
     setupAppLinks();
     setupCustomDictionary();
     setupShellHandlers();
@@ -315,6 +318,7 @@ export async function main() {
         setupPlatform,
         extraAppInfo: {
             nodeVersion: process.version,
+            deskRelease: DESK_RELEASE,
             dataDirectory: path.resolve(dataDirs.TRILIUM_DATA_DIR)
         }
     });
