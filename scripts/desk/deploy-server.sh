@@ -69,7 +69,8 @@ fi
 systemctl --user start "$dependent"
 
 # The desktop applications are offered the release only once the server runs it.
-mv "$apps/incoming"/desk-*.tar.gz "$apps/incoming/install.sh" "$apps/updates/"
+mv "$apps/incoming"/desk-*.tar.gz "$apps/incoming/desk-android-arm64.tar.xz" \
+    "$apps/incoming/install.sh" "$apps/updates/"
 mv "$apps/incoming/release.json.sig" "$apps/incoming/release.json" "$apps/updates/"
 rm -rf "$apps/incoming"
 find "$apps/updates" -name 'desk-*.tar.gz' ! -name "desk-$release-*" -delete

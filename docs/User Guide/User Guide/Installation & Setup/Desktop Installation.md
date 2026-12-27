@@ -44,6 +44,16 @@ Desk is installed in `~/.local/share/desk` and uses the usual [data directory](D
 
 From then on Desk updates itself. When the server has a new version, a notification offers _Update and restart_, which downloads and installs it and starts Desk again. The version before it stays in `~/.local/share/desk/versions`. See <a class="reference-link" href="../Basic%20Concepts%20and%20Features/Notifications.md">Notifications</a>.
 
+### Desk on an Android phone
+
+[Pocket Trilium](https://github.com/Nriver/pocket-trilium) can run Desk instead of Trilium. When it asks for the version of Trilium, press _Custom Trilium_ → _Online URL_ and enter the address of the package on your server:
+
+```
+https://your-server/api/desk-update/desk-android-arm64.tar.xz
+```
+
+To update Desk on the phone, turn on _Upgrade Trilium_ under _Control_ → _Global Settings_ in Pocket Trilium, restart it and enter the same address. The notes on the phone stay.
+
 ## Updating the AppImage
 
 The Linux AppImage does not update itself. An AppImage manager such as [AppManager](https://github.com/kem-a/AppManager) or [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) can do it for you: a stable AppImage updates to the next stable release, and a nightly AppImage to the next nightly build. They download only the parts of the AppImage that changed.
