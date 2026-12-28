@@ -58,7 +58,7 @@ describe("bootstrap_utils (real DB)", () => {
         const items = getSharedBootstrapItems(ASSET_PATH, false);
 
         expect(items.dbInitialized).toBe(false);
-        expect(items.theme).toBe("next");
+        expect(items.theme).toBe("mono-black");
         expect(items.themeCssUrl).toBe(false);
         expect(items.appCssNoteIds).toEqual([]);
         // Common items + icon config are always present.
@@ -227,12 +227,12 @@ describe("bootstrap_utils (real DB)", () => {
     it("preloads the icon font and Inter, and applies the font options, while a Next-based theme draws the main font", () => {
         const boxicons = `${ASSET_PATH}/fonts/boxicons.woff2`;
         const inter = `${ASSET_PATH}/fonts/Inter/Inter-VariableFont_opsz,wght.woff2`;
-        expect(getSharedBootstrapItems(ASSET_PATH, false).preloadFonts).toEqual([ boxicons, inter ]);
         expect(fullPayload("next").preloadFonts).toEqual([ boxicons, inter ]);
         expect(fullPayload("next-dark").preloadFonts).toEqual([ boxicons, inter ]);
         expect(fullPayload("light").preloadFonts).toEqual([ boxicons ]);
-        expect(fullPayload("mono-black").preloadFonts)
-            .toEqual([ boxicons, `${ASSET_PATH}/fonts/Geist/Geist-VariableFont_wght.woff2` ]);
+        const geist = `${ASSET_PATH}/fonts/Geist/Geist-VariableFont_wght.woff2`;
+        expect(fullPayload("mono-black").preloadFonts).toEqual([ boxicons, geist ]);
+        expect(getSharedBootstrapItems(ASSET_PATH, false).preloadFonts).toEqual([ boxicons, geist ]);
 
         cls.init(() => {
             const { note } = notes.createNewNote({

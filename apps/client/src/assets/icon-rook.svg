@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+	<defs>
+		<linearGradient id="lit" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fbfaf5"/><stop offset="1" stop-color="#cfd3dc"/></linearGradient>
+	</defs>
+	<g transform="translate(256 256) scale(1) translate(-256 -256)">
+		<path d="M330 53A216 216 0 1 0 330 459A208 208 0 0 1 330 53Z" fill="url(#lit)" stroke="#101114" stroke-width="22" paint-order="stroke"/>
+		<!-- Rook's mark, with a dark edge that lifts it off the moon. -->
+		<g transform="translate(300 262) scale(10.4) translate(-16.5 -16.5)">
+			<path d="M2 30 8 13 5 16 10 6 6 3 20 3Q25 3 27 8Q32 10 31 16Q27 13 22 15L20 19 24 30Z" fill="#101114" stroke="#101114" stroke-width="2.2" stroke-linejoin="round"/>
+			<path d="M2 30 8 13 5 16 10 6 6 3 20 3Q25 3 27 8Q32 10 31 16Q27 13 22 15L20 19 24 30H17L16 25 18 23V19H15V21H13V19H10V21H8V19H6V23L8 25 7 30Z M18 7 23 8 20 10Z" fill="#fafafa" fill-rule="evenodd"/>
+		</g>
+	</g>
+</svg>

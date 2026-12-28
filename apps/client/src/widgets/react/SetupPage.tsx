@@ -12,7 +12,7 @@ import Button from "./Button";
  * Shared full-height page shell used by the setup wizard and the set-password page.
  *
  * Renders the rounded card layout (illustration, heading, scrollable content and a
- * sticky footer) on top of the gradient background defined by `body.setup` in
+ * sticky footer) on top of the background defined by `body.setup` in
  * `setup.css`. Consumers are expected to mount this inside a `.setup-container`.
  */
 export default function SetupPage({ title, description, className, illustration, children, footer, error, errorTitle, errorId, onBack }: {

@@ -1,4 +1,4 @@
-import { BootstrapDefinition, buildFontCss, getMonochromeTheme, type LayoutOrientation, type OptionMap } from "@triliumnext/commons";
+import { BootstrapDefinition, buildFontCss, DEFAULT_THEME, getMonochromeTheme, type LayoutOrientation, type OptionMap } from "@triliumnext/commons";
 import { getSql } from "./sql";
 import protected_session from "./protected_session";
 import {
@@ -46,13 +46,13 @@ export default function getSharedBootstrapItems(assetPath: string, dbInitialized
 
     // Setup not yet finished.
     if (!dbInitialized) {
-        // No option exists yet, so an e-ink device shows the theme the E-ink mode will default to.
-        const theme = isEInkDevice() ? "eink" : "next";
+        // No option exists yet, so the wizard shows the theme the new database will start with.
+        const theme = isEInkDevice() ? "eink" : DEFAULT_THEME;
         return {
             ...commonItems,
             theme,
             themeCssUrl: false as const,
-            themeUseNextAsBase: "next" as const,
+            themeUseNextAsBase: undefined,
             appCssNoteIds: [],
             preloadFonts: getPreloadFonts(assetPath, theme, undefined, null),
         };

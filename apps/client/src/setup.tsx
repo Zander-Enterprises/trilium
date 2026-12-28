@@ -12,7 +12,7 @@ import { render } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { useTranslation } from "react-i18next";
 
-import logo from "./assets/icon-color.svg?url";
+import logo from "./assets/icon-rook.svg?url";
 import { getCurrentLanguage, initLocale, t } from "./services/i18n";
 import { syncNativeWindowWithTheme } from "./services/native_window";
 import server from "./services/server";
