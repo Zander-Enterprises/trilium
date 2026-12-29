@@ -7,6 +7,8 @@ import type {
     ElectronContextMenuParams,
     NativeDirectoryPickResult,
     NativeImportOptions,
+    NoteShortcutRequest,
+    NoteShortcutResult,
     NotificationIconRequest,
     NotificationRenderFilter,
     NotificationRenderPatch,
@@ -362,6 +364,15 @@ contextBridge.exposeInMainWorld("electronApi", {
             const listener = (_event: unknown, message: unknown) => callback(message);
             ipcRenderer.on("trilium-ws-message", listener);
             return () => ipcRenderer.removeListener("trilium-ws-message", listener);
+        }
+    },
+
+    noteShortcuts: {
+        getIconSizes(): number[] {
+            return ipcRenderer.sendSync("note-shortcut-icon-sizes");
+        },
+        createOnDesktop(request: NoteShortcutRequest): Promise<NoteShortcutResult> {
+            return ipcRenderer.invoke("note-shortcut-create", request);
         }
     },
 

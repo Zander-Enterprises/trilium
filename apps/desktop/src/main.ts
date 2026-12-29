@@ -49,6 +49,7 @@ import {
     registerBackupPassphraseIpcHandlers
 } from "./services/backup_passphrase";
 import { authorizeViaLoopback } from "./services/loopback_oauth";
+import { setupNoteShortcuts } from "./services/note_shortcuts/shortcuts";
 import { setupOneNoteHandlers } from "./services/onenote";
 import { createNativeAuthority } from "./services/keyring_authority";
 import { osKeyProtector } from "./services/os_keyring";
@@ -176,6 +177,7 @@ export async function main() {
     setupResourceDownloads();
     setupTranscriptionHandlers();
     setupSystemNotifications();
+    setupNoteShortcuts();
 
     app.on("will-quit", () => {
         globalShortcut.unregisterAll();

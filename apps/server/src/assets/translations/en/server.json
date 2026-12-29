@@ -785,5 +785,14 @@
   },
   "space": {
     "top-level-only": "A space stays at the top level of the note tree."
+  },
+  "note_shortcuts": {
+    "description": "Opens the note in Trilium Notes.",
+    "untitled": "Note",
+    "approve_title": "Create shortcut on desktop",
+    "approve_message": "Create the shortcut \"{{- name}}\" on the desktop?",
+    "approve_detail": "If you were not expecting to be asked, cancel: a note or a script may have requested this.",
+    "approve_cancel": "Cancel",
+    "approve_create": "Create"
   }
 }

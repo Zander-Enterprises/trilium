@@ -70,6 +70,13 @@ Elsewhere:
   `checkImageAttachments()` keeps the attachments a note uses by these shapes, and the importers
   and the canvas conversion write them. A new kind of URL needs both sides.
 - Strokes are encoded as deltas in tenths of a world unit, so a round trip rounds positions.
+- **The format is published in two guides of the Developer Guide**, for programs that read a database or an
+  exported ZIP. A change of the format updates both in the same PR, which is a mandatory acceptance
+  criterion. The page _Handwriting_ of the database format guide explains every field, and has the exact
+  algorithm of the outline with test values, so a change of the outline counts too. It names the version
+  since which a change applies ([index](../evolving-the-data-model/references/database-format-guide.md)).
+  The page _Handwriting notes_ of the ZIP export format guide has the JSON Schema
+  ([index](../managing-exporters/references/zip-export-format-guide.md)).
 
 ## From the pen to the outline
 
